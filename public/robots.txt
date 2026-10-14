@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://wenilo.com/sitemap.xml
