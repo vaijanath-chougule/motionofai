@@ -255,8 +255,32 @@ export default function VoiceAgentPage() {
     return () => ctx.revert();
   }, []);
 
+  // Per-page metadata — see Home.jsx for rationale.
+  const head = (
+    <>
+      <title>AI Voice Agents — wenilo</title>
+      <meta
+        name="description"
+        content="Human-sounding AI voice agents that answer calls, qualify leads, book appointments and follow up automatically, 24/7. Multilingual, CRM-integrated. Plans from $0.0442/min. Try a live demo and hear the difference."
+      />
+      <link rel="canonical" href="https://wenilo.com/voice-agents" />
+      <meta property="og:url" content="https://wenilo.com/voice-agents" />
+      <meta property="og:title" content="AI Voice Agents — wenilo" />
+      <meta
+        property="og:description"
+        content="AI voice agents that answer calls, qualify leads and book appointments 24/7. Multilingual, human-like, CRM-integrated."
+      />
+      <meta name="twitter:title" content="AI Voice Agents — wenilo" />
+      <meta
+        name="twitter:description"
+        content="AI voice agents that answer calls, qualify leads and book appointments 24/7."
+      />
+    </>
+  );
+
   return (
     <main className="relative">
+      {head}
       <section ref={scene} className="relative">
         {/* Persistent stage: phone (behind) + sphere (on top), pinned. */}
         <div className="pointer-events-none sticky top-0 h-[100svh] overflow-hidden">

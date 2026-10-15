@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "frames:webp": "node scripts/convert-frames.mjs",
-    "frames:manifest": "node scripts/build-hero-manifest.mjs"
+    "frames:manifest": "node scripts/build-hero-manifest.mjs",
+    "validate:seo": "node scripts/validate-seo.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.0.6",

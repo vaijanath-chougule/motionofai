@@ -25,8 +25,32 @@ export default function WebsitesPage() {
   const ctaScope = useScrollReveal({ stagger: 0.14, start: 'top 82%' });
   const { openCalendly } = useCalendly();
 
+  // Per-page metadata — see Home.jsx for rationale.
+  const head = (
+    <>
+      <title>3D Websites — wenilo</title>
+      <meta
+        name="description"
+        content="Premium 3D websites engineered to convert attention into revenue. Cinematic walkthroughs, scroll-driven motion design and immersive product stories built for premium brands. View our portfolio: Alta Yacht, Forma, ELVARA, SWAG."
+      />
+      <link rel="canonical" href="https://wenilo.com/3d-websites" />
+      <meta property="og:url" content="https://wenilo.com/3d-websites" />
+      <meta property="og:title" content="3D Websites — wenilo" />
+      <meta
+        property="og:description"
+        content="Premium 3D websites engineered to convert attention into revenue. Cinematic walkthroughs for premium brands."
+      />
+      <meta name="twitter:title" content="3D Websites — wenilo" />
+      <meta
+        name="twitter:description"
+        content="Premium 3D websites engineered to convert attention into revenue."
+      />
+    </>
+  );
+
   return (
     <main className="relative">
+      {head}
       {/* Hero Section */}
       <section
         ref={heroScope}

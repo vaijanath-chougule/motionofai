@@ -12,8 +12,32 @@ import AIVideoCTA from '../components/sections/AIVideoCTA';
  * near-black closing scene with a live Calendly booking widget.
  */
 export default function AIVideoProductionPage() {
+  // Per-page metadata — see Home.jsx for rationale.
+  const head = (
+    <>
+      <title>AI Video Production — wenilo</title>
+      <meta
+        name="description"
+        content="100% AI-generated cinematic commercials, product ads, wedding invitation films and brand stories. AI Video Production by wenilo: cinema-grade video at the speed of AI, crafted to move audiences and move metrics."
+      />
+      <link rel="canonical" href="https://wenilo.com/ai-video-production" />
+      <meta property="og:url" content="https://wenilo.com/ai-video-production" />
+      <meta property="og:title" content="AI Video Production — wenilo" />
+      <meta
+        property="og:description"
+        content="100% AI-generated cinematic commercials, product ads and brand stories. Cinema-grade video at the speed of AI."
+      />
+      <meta name="twitter:title" content="AI Video Production — wenilo" />
+      <meta
+        name="twitter:description"
+        content="100% AI-generated cinematic video. Cinema-grade at the speed of AI."
+      />
+    </>
+  );
+
   return (
     <main className="relative">
+      {head}
       <AIVideoProduction />
       <AIVideoCTA />
     </main>
