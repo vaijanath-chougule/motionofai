@@ -565,29 +565,9 @@
     max-width: 100% !important;
   }
 
-  /* Fix 4: ServiceCard3D video aspect ratio - force 16:9 on mobile home page
-     The home page 3D Websites card currently shows 9:16, should be 16:9 */
-  article#3d-websites > div > div:first-child {
-    aspect-ratio: 16/9 !important;
-  }
-
-  /* Ensure video covers the 16:9 container properly */
-  article#3d-websites video {
-    object-fit: cover !important;
-    width: 100% !important;
-    height: 100% !important;
-  }
-
   /* Mobile YouTube button positioning — ensure proper alignment next to hamburger */
   nav a[href*="youtube"].lg\:hidden {
     margin-right: 0.75rem;
-  }
-
-  /* Fix 7: Mobile 3D Website card - force 16:9 aspect ratio instead of 9:16 portrait
-     The video container currently uses aspect-[9/16] on mobile which is too tall.
-     Override to 16:9 landscape for proper video presentation. */
-  #3d-websites .aspect-\[9\/16\] {
-    aspect-ratio: 16 / 9 !important;
   }
 
   /* Fix 6: 3D Websites page description text - prevent horizontal overflow
