@@ -127,7 +127,7 @@ export default function AIVideoProduction() {
 
           {/* Headline. "Gets Attention." uses a premium blue→violet→cyan
               gradient rather than a flat accent — cinematic but controlled. */}
-          <h2 data-reveal className="text-display-md font-semibold leading-[1.05] text-ink">
+          <h2 data-reveal className="text-display-md font-semibold leading-[1.05]">
             Visual Content That{' '}
             <span className="lg:whitespace-nowrap">
               <span

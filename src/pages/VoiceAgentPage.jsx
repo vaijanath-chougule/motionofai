@@ -1,19 +1,26 @@
-import { forwardRef, useRef, useState } from 'react';
+import { forwardRef, useRef } from 'react';
+import { VolumeX } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { gsap, ScrollTrigger, Flip, EASE } from '../animations/gsap';
 import { useIsomorphicLayoutEffect } from '../hooks/useIsomorphicLayoutEffect';
 import { useTransition } from '../contexts/TransitionContext';
 import { useSmoothScroll } from '../contexts/SmoothScrollContext';
+import { useCursor } from '../contexts/CursorContext';
 import SpherePlaceholder from '../components/voice/SpherePlaceholder';
 import MagneticButton from '../components/common/MagneticButton';
 import { useCalendly } from '../contexts/CalendlyContext';
 import { prefersReducedMotion } from '../utils/device';
+import { CTA } from '../utils/constants';
+import JourneySteps from '../components/common/JourneySteps';
+import FaqSection from '../components/automation/FaqSection';
+import { CALL_JOURNEY } from '../data/enquiryJourneys';
+import { VOICE_FAQS } from '../data/serviceFaqs';
 
 /**
- * /voice-agents — a five-scene product film, not a scrolling document.
+ * /voice-agents — four scenes share a persistent sphere and phone finale.
  *
  * The living sphere is ONE persistent object anchored to the viewport
- * (sticky stage). It never disappears or resets — as you move through the
- * page only its POSITION changes: right → left → right → left → into the
+ * (sticky stage). Its position changes from the hero to the demo, benefits and the
  * phone. Scroll is used purely to ACTIVATE a scene; each move eases with a
  * settle-and-hold at the edge (power3.inOut, then it rests until the next
  * scene triggers) so it "arrives" like an Apple product animation rather
@@ -30,24 +37,23 @@ import { prefersReducedMotion } from '../utils/device';
 // sphere centred behind the stacked, glass content so nothing overflows.
 const DESKTOP_POS = [
   { x: '24vw', y: '6vh', scale: 0.92 }, // 0 hero      — right
-  { x: '-28vw', y: '0vh', scale: 0.64 }, // 1 pricing  — left
-  { x: '26vw', y: '0vh', scale: 0.66 }, // 2 live demo — right
-  { x: '-28vw', y: '0vh', scale: 0.66 }, // 3 why      — left
-  { x: '0vw', y: '0vh', scale: 0.3 }, // 4 book        — centre → phone
+  { x: '26vw', y: '0vh', scale: 0.66 }, // 1 live demo — right
+  { x: '-28vw', y: '0vh', scale: 0.66 }, // 2 why      — left
+  { x: '0vw', y: '0vh', scale: 0.3 }, // 3 book        — centre → phone
 ];
 // Mobile: no room to flank the copy left/right, so the sphere lifts into
 // the UPPER area (y offset) as a subtle backdrop while content stacks below
 // it — legible, no overlap. It drops back to centre for the phone finale.
 const MOBILE_POS = [
   { x: '0vw', y: '-24vh', scale: 0.64 }, // 0 hero
-  { x: '0vw', y: '-32vh', scale: 0.34 }, // 1 pricing
-  { x: '0vw', y: '-32vh', scale: 0.34 }, // 2 live demo
-  { x: '0vw', y: '-32vh', scale: 0.34 }, // 3 why
-  { x: '0vw', y: '0vh', scale: 0.32 }, // 4 book — centre → phone (a touch larger)
+  { x: '0vw', y: '-32vh', scale: 0.34 }, // 1 live demo
+  { x: '0vw', y: '-32vh', scale: 0.34 }, // 2 why
+  { x: '0vw', y: '0vh', scale: 0.32 }, // 3 book — centre → phone (a touch larger)
 ];
 
 export default function VoiceAgentPage() {
   const scene = useRef(null);
+  const stage = useRef(null);
   const mover = useRef(null);
   const sphere = useRef(null);
   const finale = useRef(null);
@@ -57,6 +63,7 @@ export default function VoiceAgentPage() {
   const { consumeFlipState } = useTransition();
   const { lenis, start } = useSmoothScroll();
   const { openCalendly } = useCalendly();
+  const { setCursor, resetCursor } = useCursor();
 
   useIsomorphicLayoutEffect(() => {
     if (lenis) lenis.scrollTo(0, { immediate: true });
@@ -110,6 +117,25 @@ export default function VoiceAgentPage() {
         );
       });
 
+      const faq = scene.current.querySelector('#faq');
+      const setStageOpacity = gsap.quickSetter(stage.current, 'opacity');
+      const syncStageOpacity = () => {
+        const viewport = stage.current.clientHeight;
+        const { top, bottom } = faq.getBoundingClientRect();
+        const beforeFaq = gsap.utils.clamp(0, 1, (top / viewport - 0.82) / 0.18);
+        const afterFaq = gsap.utils.clamp(0, 1, (0.38 - bottom / viewport) / 0.38);
+        const opacity = Math.max(beforeFaq, afterFaq);
+        setStageOpacity(reduce ? Math.round(opacity) : opacity);
+      };
+      // Fade the sticky artwork before the FAQ surface crosses it, then reveal the finale.
+      ScrollTrigger.create({
+        trigger: faq,
+        start: 'top bottom',
+        end: 'bottom top',
+        onUpdate: syncStageOpacity,
+        onRefresh: syncStageOpacity,
+      });
+
       // Finale surface starts hidden below the fold (set before the reduced-
       // motion guard so it is never left parked in the centre).
       gsap.set(phone.current, { yPercent: 140 });
@@ -159,47 +185,35 @@ export default function VoiceAgentPage() {
         gsap.set(mover.current, POS[0]);
 
         // Start from released on mobile; the JSX hint is the desktop default.
-        // The phone is deliberately NOT in this list — see onToggle below.
+        // The phone keeps its existing layer for the whole finale.
         if (mobile) {
           release(mover.current);
           release(sphere.current);
         }
 
-        // True while the scrubbed finale owns the sphere. Scene moves must not
-        // fire in this window — a discrete moveTo would overwrite the scrub
-        // mid-flight and freeze the sphere as it exits the phone.
-        let finaleActive = false;
-
-        const moveTo = (i) =>
-          gsap.to(mover.current, {
-            x: POS[i].x,
-            y: POS[i].y,
-            scale: POS[i].scale,
+        let sceneTween;
+        let finaleTrigger;
+        const moveTo = (i) => {
+          // A scroll jump can skip the finale’s active range entirely.
+          if (finaleTrigger && finaleTrigger.scroll() >= finaleTrigger.start) return;
+          sceneTween?.kill();
+          sceneTween = gsap.to(mover.current, {
+            ...POS[i],
             duration: 1.15,
-            ease: 'power3.inOut', // ease-in-out = settle, no wall-bounce
-            overwrite: 'auto',
+            ease: 'power3.inOut',
             onStart: mobile ? () => promote(mover.current) : undefined,
-            // Only release once this really is the last word — an overwritten
-            // tween must not strip the hint from the one that replaced it.
-            onComplete: mobile
-              ? () => {
-                  if (!gsap.isTweening(mover.current)) release(mover.current);
-                }
-              : undefined,
+            onComplete: mobile ? () => release(mover.current) : undefined,
           });
+        };
 
-        // Every scene EXCEPT the finale eases on enter and rests. The finale's
-        // centring is driven by the scrubbed timeline below so it lands in
-        // lock-step with the phone (see note there).
         const lastIndex = panels.length - 1;
-        panels.forEach((panel, i) => {
-          if (i === lastIndex) return;
+        panels.slice(0, lastIndex).forEach((panel, i) => {
           ScrollTrigger.create({
             trigger: panel,
             start: 'top 60%',
             end: 'bottom 40%',
-            onEnter: () => !finaleActive && moveTo(i),
-            onEnterBack: () => !finaleActive && moveTo(i),
+            onEnter: () => moveTo(i),
+            onEnterBack: () => moveTo(i),
           });
         });
 
@@ -210,37 +224,26 @@ export default function VoiceAgentPage() {
         // section fills the viewport = end of page), the animation completes
         // precisely as scrolling ends — no leftover scroll, and the sphere is
         // never left centred while the phone is still on its way up.
-        const finalePos = POS[lastIndex];
-        gsap
-          .timeline({
-            scrollTrigger: {
-              trigger: finale.current,
-              start: 'top 60%',
-              end: 'top top',
-              scrub: 1,
-              // Owns the sphere while active → suppress scene moveTos so they
-              // never overwrite the scrub and stall the sphere near the phone.
-              onToggle: (self) => {
-                finaleActive = self.isActive;
-                // Only the sphere's mover is cycled. Everything on the phone
-                // — its screen glow, its UI, the phone itself — keeps the
-                // promotion it has always had, because un-promoting a layer
-                // that contains text flips its antialiasing from grayscale
-                // back to subpixel. That is a visible change to the frame the
-                // visitor ends on, and measurement showed cycling those
-                // layers buys nothing. The sphere carries no text, so it can
-                // hand its memory back safely.
-                if (!mobile) return;
-                if (self.isActive) promote(mover.current);
-                else release(mover.current);
-              },
+        const finaleTimeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: finale.current,
+            start: 'top 60%',
+            end: 'top top',
+            scrub: 1,
+            onEnter: () => sceneTween?.kill(),
+            onEnterBack: () => sceneTween?.kill(),
+            onToggle: ({ isActive }) => {
+              if (!mobile) return;
+              if (isActive) promote(mover.current);
+              else release(mover.current);
             },
-          })
-          .to(
-            mover.current,
-            { x: finalePos.x, y: finalePos.y, scale: finalePos.scale, ease: 'none', duration: 1 },
-            0,
-          )
+          },
+        });
+        finaleTrigger = finaleTimeline.scrollTrigger;
+        finaleTimeline
+          .fromTo(mover.current, POS[lastIndex - 1], {
+            ...POS[lastIndex], ease: 'none', duration: 1, immediateRender: false,
+          }, 0)
           .to(phone.current, { yPercent: 0, ease: 'power2.out', duration: 1 }, 0)
           .to(screenGlow.current, { opacity: 1, duration: 0.4 }, 0.6)
           .to(screenUI.current, { opacity: 1, y: 0, duration: 0.4 }, 0.75);
@@ -261,7 +264,7 @@ export default function VoiceAgentPage() {
       <title>AI Voice Agents — wenilo</title>
       <meta
         name="description"
-        content="Human-sounding AI voice agents that answer calls, qualify leads, book appointments and follow up automatically, 24/7. Multilingual, CRM-integrated. Plans from $0.0442/min. Try a live demo and hear the difference."
+        content="Wenilo builds AI voice agents for incoming calls. See how an agent can answer approved questions, capture caller details and hand enquiries to your team."
       />
       <link rel="canonical" href="https://wenilo.com/voice-agents" />
       <meta property="og:url" content="https://wenilo.com/voice-agents" />
@@ -281,9 +284,16 @@ export default function VoiceAgentPage() {
   return (
     <main className="relative">
       {head}
-      <section ref={scene} className="relative">
+      <section
+        ref={scene}
+        className="relative"
+        onToggleCapture={() => ScrollTrigger.refresh(true)}
+        onTransitionEndCapture={(event) => {
+          if (event.propertyName === 'block-size') ScrollTrigger.refresh(true);
+        }}
+      >
         {/* Persistent stage: phone (behind) + sphere (on top), pinned. */}
-        <div className="pointer-events-none sticky top-0 h-[100svh] overflow-hidden">
+        <div ref={stage} data-voice-stage className="pointer-events-none sticky top-0 h-[100svh] overflow-hidden">
           {/* Phone — desktop only; mobile gets a static copy inside the finale content */}
           <div className="absolute inset-0 hidden items-center justify-center md:flex">
             <Phone ref={phone} glowRef={screenGlow} uiRef={screenUI} />
@@ -319,7 +329,7 @@ export default function VoiceAgentPage() {
             </div>
 
             {/* Headline — "Customers" gets a premium blue→violet gradient */}
-            <h1 data-reveal className="text-display-md font-semibold text-ink opacity-0 md:text-display-lg">
+            <h1 data-reveal className="text-display-md font-semibold opacity-0 md:text-display-lg">
               Get More{' '}
               <span
                 style={{
@@ -351,13 +361,13 @@ export default function VoiceAgentPage() {
                 className="w-full sm:w-auto"
                 onClick={openCalendly}
               >
-                Schedule a Call
+                {CTA.primary}
               </MagneticButton>
               <MagneticButton
                 variant="secondary"
                 strength={0.5}
                 className="w-full sm:w-auto"
-                onClick={() => lenis?.scrollTo('#live-demo')}
+                href="#live-demo"
               >
                 Watch Live Demo
               </MagneticButton>
@@ -383,51 +393,7 @@ export default function VoiceAgentPage() {
             </div>
           </Scene>
 
-          {/* ===== 2 · PRICING — sphere left ===== */}
-          <Scene id="pricing" side="right" width="md:max-w-[64%]">
-            <h2 data-reveal className="text-display-sm font-semibold text-ink opacity-0">
-              Pricing
-            </h2>
-
-            {/* One cohesive, compact panel — every plan is a stacked row,
-                divided by hairlines, so the whole structure reads at a glance. */}
-            <div
-              data-reveal
-              className="mt-8 overflow-hidden rounded-[24px] glass opacity-0 shadow-[0_30px_80px_-40px_rgba(17,17,17,0.3)]"
-            >
-              {PLANS.map((plan, i) => (
-                <PlanRow key={plan.name} plan={plan} first={i === 0} />
-              ))}
-            </div>
-
-            {/* Feature comparison */}
-            <div data-reveal className="mt-6 rounded-[24px] glass p-7 opacity-0">
-              <p className="text-sm font-semibold text-ink">
-                What&apos;s Included With Every Premium Plan
-              </p>
-              <ul className="mt-5 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-                {INCLUDED.map((feat, i) => {
-                  // Cycle through 3 color themes: blue, violet, green
-                  const theme = i % 3 === 0
-                    ? { bg: 'bg-blue-50 hover:bg-blue-100/80', border: 'border-blue-100 hover:border-blue-200', icon: 'text-blue-500', text: 'text-blue-700' }
-                    : i % 3 === 1
-                    ? { bg: 'bg-violet-50 hover:bg-violet-100/80', border: 'border-violet-100 hover:border-violet-200', icon: 'text-violet-500', text: 'text-violet-700' }
-                    : { bg: 'bg-emerald-50 hover:bg-emerald-100/80', border: 'border-emerald-100 hover:border-emerald-200', icon: 'text-emerald-500', text: 'text-emerald-700' };
-                  return (
-                    <li
-                      key={feat}
-                      className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm font-medium transition-all duration-200 cursor-default select-none hover:-translate-y-0.5 hover:shadow-sm ${theme.bg} ${theme.border} ${theme.text}`}
-                    >
-                      <Check className={`h-4 w-4 shrink-0 ${theme.icon}`} />
-                      {feat}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </Scene>
-
-          {/* ===== 3 · LIVE DEMO — sphere right ===== */}
+          {/* ===== 2 · LIVE DEMO — sphere right ===== */}
           <Scene id="live-demo" side="left" width="md:max-w-[54%]">
             <p data-reveal className="eyebrow mb-3 opacity-0">
               Hear It In Action
@@ -446,16 +412,22 @@ export default function VoiceAgentPage() {
                 Conversations.
               </span>
             </h2>
-            <div className="mt-10 grid gap-5 sm:grid-cols-2">
+            <div className="mt-6 rounded-[24px] border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-violet-50 p-3.5 sm:p-5">
+              <h3 className="text-xl font-semibold">Follow an inbound call</h3>
+              <p className="mb-3 mt-1 text-sm text-muted">Illustrative call journey</p>
+              <JourneySteps steps={CALL_JOURNEY} label="Call journey steps" />
+            </div>
+            <p className="mt-8 text-sm font-semibold text-muted">Example conversation transcripts</p>
+            <div className="mt-3 grid gap-5 sm:grid-cols-2">
               {CONVERSATIONS.map((c, i) => (
                 <ConversationCard key={c.name} item={c} colorIndex={i} />
               ))}
             </div>
           </Scene>
 
-          {/* ===== 4 · WHY CHOOSE — sphere left ===== */}
+          {/* ===== 3 · WHY CHOOSE — sphere left ===== */}
           <Scene side="right" width="md:max-w-[48%]">
-            <h2 data-reveal className="text-display-sm font-semibold text-ink opacity-0">
+            <h2 data-reveal className="text-display-sm font-semibold opacity-0">
               Why Choose{' '}
               <span
                 style={{
@@ -495,7 +467,7 @@ export default function VoiceAgentPage() {
                     >
                       <b.icon className="h-5 w-5" />
                     </span>
-                    <h3 className="mt-5 text-lg font-medium text-ink">{b.title}</h3>
+                    <h3 className="mt-5 text-lg font-medium">{b.title}</h3>
                     <p className="mt-2 leading-relaxed text-muted">{b.copy}</p>
                   </div>
                 );
@@ -503,7 +475,9 @@ export default function VoiceAgentPage() {
             </div>
           </Scene>
 
-          {/* ===== 5 · BOOK A DISCOVERY CALL — sphere into phone ===== */}
+          <FaqSection title="AI Voice Agents FAQs" questions={VOICE_FAQS} className="md:!py-14" />
+
+          {/* ===== 4 · BOOK A DISCOVERY CALL — sphere into phone ===== */}
           <section id="book" ref={finale} data-va-panel className="relative min-h-[100svh]">
             {/* Mobile: natural scroll height; desktop: fixed viewport */}
             <div className="flex items-center md:h-[100svh]">
@@ -535,7 +509,7 @@ export default function VoiceAgentPage() {
 
                     {/* heading — bigger at every breakpoint */}
                     <h2
-                      className="relative font-semibold text-ink"
+                      className="relative font-semibold"
                       style={{
                         fontSize: 'clamp(2.35rem, 5.8vw, 3.85rem)',
                         lineHeight: 1.05,
@@ -593,53 +567,34 @@ export default function VoiceAgentPage() {
                       strength={0.5}
                       className="mt-1 w-auto"
                     >
-                      Schedule a Call
+                      {CTA.primary}
                     </MagneticButton>
+
+                    {/* Cross-link — the chatbot and workflow side of AI
+                        Automation is the natural next question for a
+                        visitor considering a voice agent. One quiet line. */}
+                    <p className="mt-4 text-sm text-muted">
+                      Want the same assistant on your website and in your follow-ups?{' '}
+                      <Link
+                        to="/ai-automation"
+                        onMouseEnter={() => setCursor('hover')}
+                        onMouseLeave={resetCursor}
+                        className="font-medium text-accent underline-offset-4 transition-colors duration-300 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-2"
+                      >
+                        See AI Automation
+                      </Link>
+                    </p>
                   </div>
 
                   {/* ── CENTRE GAP — phone/sphere finale rises here (desktop only) ── */}
                   <div className="hidden shrink-0 md:block md:w-[34%]" />
 
-                  {/* ── RIGHT COLUMN — two USP stat cards ── */}
+                  {/* ── RIGHT COLUMN — voice feature ── */}
                   <div
                     data-reveal
                     className="flex w-full flex-col gap-3 opacity-0 sm:flex-row sm:gap-4 md:w-[30%] md:flex-col md:gap-4"
                   >
-                    {/* USP 1 — price, wenilo blue */}
-                    <div className="group relative flex-1 overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-5 transition-all duration-500 hover:-translate-y-1 hover:border-blue-200 hover:shadow-[0_20px_60px_-20px_rgba(37,99,235,0.25)] sm:p-6 md:flex-none">
-                      {/* subtle animated glow blob */}
-                      <div className="pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full bg-blue-200/40 blur-2xl transition-all duration-700 group-hover:scale-150 group-hover:bg-blue-300/50" />
-                      <div className="relative">
-                        <div className="flex items-baseline gap-1">
-                          <span
-                            className="font-display font-semibold leading-none"
-                            style={{
-                              fontSize: 'clamp(2.5rem, 5vw, 3.5rem)',
-                              letterSpacing: '-0.04em',
-                              backgroundImage: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 60%, #1d4ed8 100%)',
-                              WebkitBackgroundClip: 'text',
-                              backgroundClip: 'text',
-                              color: 'transparent',
-                            }}
-                          >
-                            $0.06
-                          </span>
-                          <span className="text-sm font-medium text-blue-400">/min</span>
-                        </div>
-                        <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-widest text-blue-400">
-                          India pricing ≈ ₹5/min
-                        </p>
-                        <p className="mt-2 text-sm leading-snug text-muted">
-                          Fraction of a human response
-                        </p>
-                        <div className="mt-3 flex items-center gap-1.5">
-                          <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
-                          <span className="text-xs text-blue-500">No salary. No sick days.</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* USP 2 — human voice, violet */}
+                    {/* Human voice feature */}
                     <div className="group relative flex-1 overflow-hidden rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-5 transition-all duration-500 hover:-translate-y-1 hover:border-violet-200 hover:shadow-[0_20px_60px_-20px_rgba(139,92,246,0.25)] sm:p-6 md:flex-none">
                       {/* subtle animated glow blob */}
                       <div className="pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full bg-violet-200/40 blur-2xl transition-all duration-700 group-hover:scale-150 group-hover:bg-violet-300/50" />
@@ -711,8 +666,9 @@ function Scene({ id, side = 'left', width = 'md:max-w-[48%]', vAlign = 'center',
   return (
     <section
       id={id}
+      tabIndex={id ? -1 : undefined}
       data-va-panel
-      className={`relative flex min-h-[100svh] ${valign} ${pad}`}
+      className={`relative flex min-h-[100svh] scroll-mt-20 ${valign} ${pad}`}
     >
       <div className="shell w-full">
         <div className={`flex ${justify}`}>
@@ -724,68 +680,7 @@ function Scene({ id, side = 'left', width = 'md:max-w-[48%]', vAlign = 'center',
 }
 
 /* ------------------------------------------------------------------ */
-/* Compact pricing row — lives inside the single panel. Hairline divider */
-/* between rows, gentle tint on hover (no lift/scale). Quick-Start wears  */
-/* a subtle amber gradient; Growth carries an animated "Most Popular".    */
-/* ------------------------------------------------------------------ */
-function PlanRow({ plan, first }) {
-  const amber = plan.highlight === 'amber';
-  const { openCalendly } = useCalendly();
-  return (
-    <div
-      className={`group relative flex flex-col gap-3 px-5 py-4 transition-colors duration-300 sm:flex-row sm:items-center sm:gap-4 ${
-        first ? '' : 'border-t border-hairline'
-      } ${
-        amber
-          ? 'bg-gradient-to-r from-amber-100 via-amber-50 to-orange-50 hover:from-amber-200/80 hover:to-orange-100'
-          : 'hover:bg-ink/[0.035]'
-      }`}
-    >
-      {/* Name + badge + meta */}
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-[15px] font-semibold text-ink">{plan.name}</h3>
-          {plan.badge && (
-            <span
-              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white transition-transform duration-300 group-hover:scale-110 ${
-                amber ? 'bg-gradient-to-r from-amber-400 to-orange-500' : 'bg-accent'
-              }`}
-            >
-              {plan.badge}
-            </span>
-          )}
-        </div>
-        <p className="mt-0.5 text-xs text-muted">{plan.detail}</p>
-        {plan.tagline && <p className="text-xs font-medium text-amber-600">{plan.tagline}</p>}
-      </div>
-
-      {/* Price */}
-      <div className="shrink-0 sm:w-36 sm:text-right">
-        <div className="flex items-baseline gap-1 sm:justify-end">
-          <span className="text-base font-semibold text-ink">{plan.price}</span>
-          {plan.unit && <span className="text-xs text-muted">{plan.unit}</span>}
-        </div>
-        {plan.total && <p className="text-[11px] text-muted">{plan.total}</p>}
-      </div>
-
-      {/* Compact inline CTA — opens Calendly */}
-      <button
-        type="button"
-        onClick={openCalendly}
-        className={`shrink-0 rounded-full border px-4 py-1.5 text-xs font-medium transition-all duration-300 ${
-          amber
-            ? 'border-amber-400/60 text-amber-700 hover:border-transparent hover:bg-gradient-to-r hover:from-amber-400 hover:to-orange-500 hover:text-white'
-            : 'border-ink/15 text-ink hover:border-transparent hover:bg-accent hover:text-white'
-        }`}
-      >
-        {plan.cta}
-      </button>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Conversation card — real audio playback + reveal-on-click transcript */
+/* Conversation cards preserve the supplied example transcripts.       */
 /* ------------------------------------------------------------------ */
 // Colour themes per card index — blue, violet, sky, indigo
 const CARD_THEMES = [
@@ -796,17 +691,7 @@ const CARD_THEMES = [
 ];
 
 function ConversationCard({ item, colorIndex = 0 }) {
-  const audioRef = useRef(null);
-  const [playing, setPlaying] = useState(false);
-  const [openT, setOpenT] = useState(false);
   const t = CARD_THEMES[colorIndex % CARD_THEMES.length];
-
-  const toggle = () => {
-    const a = audioRef.current;
-    if (!a) return;
-    if (a.paused) a.play().catch(() => {});
-    else a.pause();
-  };
 
   return (
     <div
@@ -830,51 +715,28 @@ function ConversationCard({ item, colorIndex = 0 }) {
         </span>
       </div>
 
-      <h3 className="mt-4 text-base font-semibold text-ink">{item.name}</h3>
+      <h3 className="mt-4 text-base font-semibold">{item.name}</h3>
       <p className="mt-1.5 text-sm leading-relaxed text-muted">{item.summary}</p>
 
-      <div className="mt-5 flex items-center gap-3">
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label={playing ? 'Pause recording' : 'Play recording'}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-all duration-300 hover:scale-105"
-          style={{ background: t.tagColor }}
-        >
-          {playing ? <IconPause className="h-4 w-4" /> : <IconPlay className="h-4 w-4" />}
-        </button>
-        <div className="flex flex-1 items-center justify-between text-xs text-muted">
-          <span>{item.duration}</span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full" style={{ background: t.scoreDot }} />
-            Lead Score {item.score}
-          </span>
-        </div>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-sm text-muted">
+        <span className="inline-flex items-center gap-1.5">
+          <VolumeX aria-hidden="true" size={16} /> Audio unavailable
+        </span>
+        <span className="flex items-center gap-1.5 text-xs">
+          <span className="h-1.5 w-1.5 rounded-full" style={{ background: t.scoreDot }} />
+          Lead Score {item.score}
+        </span>
       </div>
 
-      <audio
-        ref={audioRef}
-        src={item.audio}
-        preload="none"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)}
-      />
-
-      <button
-        type="button"
-        onClick={() => setOpenT((v) => !v)}
-        className="mt-5 flex items-center gap-1.5 text-sm font-medium"
-        style={{ color: t.tagColor }}
-      >
-        View Transcript
-        <IconChevron className={`h-4 w-4 transition-transform ${openT ? 'rotate-180' : ''}`} />
-      </button>
-      {openT && (
-        <p className="mt-3 border-t pt-3 text-sm leading-relaxed text-muted" style={{ borderColor: t.border }}>
+      <details className="group mt-3">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden" style={{ color: t.tagColor }}>
+          View Transcript
+          <IconChevron className="h-4 w-4 transition-transform group-open:rotate-180" />
+        </summary>
+        <p className="mt-1 border-t pt-3 text-base leading-relaxed text-muted" style={{ borderColor: t.border }}>
           {item.transcript}
         </p>
-      )}
+      </details>
     </div>
   );
 }
@@ -889,7 +751,7 @@ const Phone = forwardRef(function Phone({ glowRef, uiRef }, ref) {
       className="gpu relative aspect-[9/19] h-[58vh] max-h-[620px] rounded-[2.6rem] bg-ink p-[10px] shadow-[0_50px_130px_-40px_rgba(17,17,17,0.5)] md:h-[68vh]"
       style={{ willChange: 'transform' }}
     >
-      <div className="relative h-full w-full overflow-hidden rounded-[2.05rem] bg-canvas">
+      <div className="relative h-full w-full overflow-hidden rounded-[2.05rem] bg-white">
         <div
           ref={glowRef}
           className="pointer-events-none absolute inset-0"
@@ -934,73 +796,13 @@ const Phone = forwardRef(function Phone({ glowRef, uiRef }, ref) {
 /* ------------------------------------------------------------------ */
 /* Content data                                                        */
 /* ------------------------------------------------------------------ */
-const PLANS = [
-  {
-    name: 'Quick-Start',
-    highlight: 'amber',
-    badge: 'Try it out',
-    price: '$52',
-    unit: '+ taxes',
-    detail: '500 Minutes · All Features Unlocked',
-    tagline: 'Get started immediately',
-    cta: 'Buy Now',
-  },
-  {
-    name: 'Starter',
-    price: '$0.0520',
-    unit: '/min',
-    detail: '10,000 Minutes',
-    total: '$520 + taxes',
-    cta: 'Get Started',
-  },
-  {
-    name: 'Growth',
-    badge: 'Most Popular',
-    price: '$0.0468',
-    unit: '/min',
-    detail: '25,000 Minutes',
-    total: '$1,170 + taxes',
-    cta: 'Get Started',
-  },
-  {
-    name: 'Scale',
-    price: '$0.0442',
-    unit: '/min',
-    detail: '1 Lakh Minutes',
-    total: '$4,420 + taxes',
-    cta: 'Get Started',
-  },
-  {
-    name: 'Enterprise',
-    price: 'Custom Pricing',
-    detail: 'Custom · 5 Lakh+ Minutes',
-    total: 'Talk to us for a quote',
-    cta: 'Speak With Team',
-  },
-];
-
-const INCLUDED = [
-  'Multiple Schedules',
-  'Concurrent Calls',
-  'APIs & Webhooks',
-  'Campaign Auto-Dialer',
-  'WhatsApp Follow-ups',
-  'Multiple Agents',
-  'Knowledge Base',
-  'CRM & Sheets Sync',
-  'Call Recording',
-  'Priority Support',
-];
-
 const CONVERSATIONS = [
   {
     tag: 'Restaurant',
     status: 'Table Booked',
     name: 'Aarav — Table for Four',
     summary: 'Booked a Saturday dinner reservation and captured a birthday note for the kitchen.',
-    duration: '1:24',
     score: 92,
-    audio: '/audio/restaurant-booking.mp3',
     transcript:
       'AI: Thanks for calling! How many guests and what evening works for you? Caller: Four, this Saturday around 8. AI: Booked for 8pm Saturday — anything special? Caller: It’s my wife’s birthday. AI: Noted, we’ll have something ready. See you then!',
   },
@@ -1009,9 +811,7 @@ const CONVERSATIONS = [
     status: 'Qualified Lead',
     name: 'Priya — 3BHK Enquiry',
     summary: 'Qualified budget and preferred location, then scheduled a Sunday site visit.',
-    duration: '2:03',
     score: 88,
-    audio: '/audio/real-estate-enquiry.mp3',
     transcript:
       'Caller: I’m looking for a 3BHK in the north zone. AI: Great — what budget range should I keep in mind? Caller: Around 1.2 crore. AI: Perfect, we have three matches. Shall I book a site visit this Sunday? Caller: Yes, morning works. AI: Done — you’ll get a confirmation on WhatsApp.',
   },
@@ -1020,9 +820,7 @@ const CONVERSATIONS = [
     status: 'Appointment Set',
     name: 'Rahul — Dental Consult',
     summary: 'Confirmed symptoms, offered open slots and booked a Tuesday appointment.',
-    duration: '1:47',
     score: 90,
-    audio: '/audio/clinic-appointment.mp3',
     transcript:
       'Caller: I’ve had tooth pain for two days. AI: I’m sorry to hear that — would tomorrow or Tuesday suit you? Caller: Tuesday afternoon. AI: Booked for 3pm Tuesday with Dr. Mehta. A reminder will be sent an hour before.',
   },
@@ -1031,9 +829,7 @@ const CONVERSATIONS = [
     status: 'Hot Lead',
     name: 'Sneha — December Wedding',
     summary: 'Captured date, venue and package interest, then routed instantly to the owner.',
-    duration: '2:35',
     score: 95,
-    audio: '/audio/wedding-photography.mp3',
     transcript:
       'Caller: We’re getting married in December and need a photographer. AI: Congratulations! Do you have a date and venue? Caller: 14th, at Lakeside Gardens. AI: Lovely — I’ll connect you with our lead photographer now to discuss packages.',
   },
@@ -1088,20 +884,6 @@ function Check({ className }) {
     <Svg className={className}>
       <path d="M5 12.5l4 4 10-10" />
     </Svg>
-  );
-}
-function IconPlay({ className }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M8 5.5v13l11-6.5-11-6.5Z" />
-    </svg>
-  );
-}
-function IconPause({ className }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M7 5h3v14H7zM14 5h3v14h-3z" />
-    </svg>
   );
 }
 function IconChevron({ className }) {

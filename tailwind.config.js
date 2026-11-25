@@ -4,10 +4,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: '#FFFFFF',
+        canvas: '#FCFAF5',
+        surface: '#FFFEFB',
+        'surface-border': '#EAE4D9',
         accent: '#2563EB',
         'accent-soft': 'rgba(37, 99, 235, 0.12)',
         ink: '#111111',
+        heading: '#172A4A',
         muted: '#666666',
         hairline: 'rgba(17, 17, 17, 0.08)',
       },

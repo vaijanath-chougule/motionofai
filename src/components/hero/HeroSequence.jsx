@@ -32,14 +32,14 @@ const HeroSequence = forwardRef(function HeroSequence(_props, ref) {
   const booted = loadedCount > 0;
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-white">
+    <div className="absolute inset-0 overflow-hidden bg-canvas">
       {/* Fallback ambient field — fades out once frames start painting */}
       <div
         className={`absolute inset-0 transition-opacity duration-700 ${
           booted ? 'opacity-0' : 'opacity-100'
         }`}
       >
-        <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_50%_35%,#f4f7ff_0%,#eef1f8_45%,#ffffff_100%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_50%_35%,#f4f7ff_0%,#eef1f8_45%,theme(colors.canvas)_100%)]" />
         <div className="absolute left-1/2 top-1/3 h-[46vw] w-[46vw] -translate-x-1/2 -translate-y-1/2 animate-breathe rounded-full opacity-70 blur-3xl"
           style={{ background: 'radial-gradient(circle,rgba(37,99,235,0.16),rgba(37,99,235,0) 65%)' }}
         />

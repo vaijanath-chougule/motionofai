@@ -6,10 +6,11 @@
   "description": "wenilo — premium interactive agency experience. Get more customers.",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
     "frames:webp": "node scripts/convert-frames.mjs",
     "frames:manifest": "node scripts/build-hero-manifest.mjs",
+    "prerender": "node scripts/prerender.mjs",
     "validate:seo": "node scripts/validate-seo.mjs"
   },
   "dependencies": {

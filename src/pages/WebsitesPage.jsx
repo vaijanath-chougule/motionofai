@@ -1,5 +1,9 @@
+import FaqSection from '../components/automation/FaqSection';
+import { WEBSITE_FAQS } from '../data/serviceFaqs';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { useCalendly } from '../contexts/CalendlyContext';
+import { useCursor } from '../contexts/CursorContext';
+import { Link } from 'react-router-dom';
 import MagneticButton from '../components/common/MagneticButton';
 import WebsiteCard from '../components/websites/WebsiteCard';
 import { WEBSITES_PORTFOLIO } from '../data/websitesPortfolio';
@@ -24,6 +28,7 @@ export default function WebsitesPage() {
   const gridScope = useScrollReveal({ stagger: 0.12, start: 'top 82%' });
   const ctaScope = useScrollReveal({ stagger: 0.14, start: 'top 82%' });
   const { openCalendly } = useCalendly();
+  const { setCursor, resetCursor } = useCursor();
 
   // Per-page metadata — see Home.jsx for rationale.
   const head = (
@@ -70,7 +75,7 @@ export default function WebsitesPage() {
 
         <div className="shell relative">
           {/* Main Heading */}
-          <h1 className="reveal mx-auto mb-6 max-w-5xl text-center text-display-lg font-bold leading-[1.05] text-ink">
+          <h1 className="reveal mx-auto mb-6 max-w-5xl text-center text-display-lg font-bold leading-[1.05]">
             Websites that feel
             <br />
             <span
@@ -149,6 +154,8 @@ export default function WebsitesPage() {
         </div>
       </section>
 
+      <FaqSection title="Website FAQs" questions={WEBSITE_FAQS} />
+
       {/* Bottom CTA */}
       <section ref={ctaScope} className="relative overflow-hidden bg-canvas pb-24 pt-12 md:pb-32 md:pt-16">
         {/* Subtle bottom gradient wash */}
@@ -163,7 +170,7 @@ export default function WebsitesPage() {
 
         <div className="shell relative">
           <div className="reveal mx-auto text-center">
-            <h2 className="mb-6 inline-block text-display-md font-bold leading-[1.15] text-ink md:text-display-lg">
+            <h2 className="mb-6 inline-block text-display-md font-bold leading-[1.15] md:text-display-lg">
               <span className="block text-center">Want a website</span>
               <span
                 className="block text-center"
@@ -203,6 +210,21 @@ export default function WebsitesPage() {
                 </MagneticButton>
               </div>
             </div>
+
+            {/* Cross-link — a visitor who came for a website often has the
+                repetitive enquiry work that sits behind it. One quiet line,
+                no change to the section above. */}
+            <p className="mt-7 text-center text-sm text-muted">
+              Also want the enquiries handled automatically?{' '}
+              <Link
+                to="/ai-automation"
+                onMouseEnter={() => setCursor('hover')}
+                onMouseLeave={resetCursor}
+                className="font-medium text-accent underline-offset-4 transition-colors duration-300 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-2"
+              >
+                See AI Automation
+              </Link>
+            </p>
           </div>
         </div>
       </section>

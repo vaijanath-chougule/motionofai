@@ -1,8 +1,9 @@
 import { useRef, useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { gsap, EASE } from '../../animations/gsap';
 import { useIsomorphicLayoutEffect } from '../../hooks/useIsomorphicLayoutEffect';
 import { prefersReducedMotion } from '../../utils/device';
-import { CALENDLY_URL } from '../../utils/constants';
+import { CTA, CALENDLY_URL } from '../../utils/constants';
 import { useCalendly } from '../../contexts/CalendlyContext';
 import BrandWordmark from '../brand/BrandWordmark';
 
@@ -253,7 +254,7 @@ export default function AIVideoCTA() {
             {/* Headline — "Worth Watching?" gets blue→violet→cyan gradient */}
             <h2
               data-reveal
-              className="text-display-md font-semibold leading-[1.02] text-ink"
+              className="text-display-md font-semibold leading-[1.02]"
             >
               Have a Story
               <br />
@@ -302,10 +303,23 @@ export default function AIVideoCTA() {
                   onClick={openCalendly}
                   className="cta-light-primary group relative inline-flex items-center justify-center gap-2 rounded-full px-9 py-4 text-[15px] font-semibold tracking-tight gpu"
                 >
-                  <span className="relative z-10">Schedule a Call</span>
+                  <span className="relative z-10">{CTA.primary}</span>
                 </button>
               </div>
             </div>
+
+            {/* Cross-link — AI Automation is the natural next question
+                for a visitor whose enquiries need handling as well as
+                their film. One quiet line, nothing else changed. */}
+            <p data-reveal className="mt-7 text-sm text-white/70">
+              Want the enquiries handled automatically too?{' '}
+              <Link
+                to="/ai-automation"
+                className="font-medium text-white underline-offset-4 transition-colors duration-300 hover:text-white/90 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+              >
+                See AI Automation
+              </Link>
+            </p>
           </div>
 
           {/* ── RIGHT — floating animated-glass frame holding the live
@@ -328,7 +342,7 @@ export default function AIVideoCTA() {
 
               {/* Heading sits ON the glass texture, above the widget. */}
               <div className="relative flex items-center justify-between px-1.5 pb-3.5 pt-1">
-                <h3 className="font-display text-xl font-semibold tracking-tight text-ink">
+                <h3 className="font-display text-xl font-semibold tracking-tight">
                   Book a meet
                 </h3>
                 <span

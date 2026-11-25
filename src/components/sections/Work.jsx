@@ -39,7 +39,7 @@ export default function Work() {
             </div>
 
             {/* Heading — "Proof, not" stays dark charcoal; "promises." carries the Wenilo gradient */}
-            <h2 className="reveal max-w-2xl text-display-md font-bold leading-[1.05] text-ink">
+            <h2 className="reveal max-w-2xl text-display-md font-bold leading-[1.05]">
               Proof, not
               <br />
               <span
@@ -54,10 +54,13 @@ export default function Work() {
               </span>
             </h2>
           </div>
-          {/* Supporting text — pill badge coordinated with SELECTED WORK label */}
+          {/* Supporting text — pill badge coordinated with SELECTED WORK label.
+              `whitespace-nowrap` is held back to `sm` and up: at phone widths
+              the label wrapped nowhere and pushed the whole home page 17px
+              sideways (a real horizontal scroll on a 375px screen). */}
           <div className="reveal">
             <span
-              className="inline-flex items-center whitespace-nowrap rounded-full border px-5 py-2 text-sm font-medium"
+              className="inline-flex items-center rounded-full border px-5 py-2 text-center text-sm font-medium sm:whitespace-nowrap"
               style={{
                 background: 'linear-gradient(135deg, rgba(239,246,255,1) 0%, rgba(245,243,255,0.9) 100%)',
                 borderColor: 'rgba(147,197,253,0.6)',

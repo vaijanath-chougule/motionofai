@@ -58,7 +58,7 @@ export default function ServiceCard3D() {
 
         <div className="px-3 pb-2 pt-6">
           <p className="eyebrow mb-3">01 — 3D Websites</p>
-          <h3 className="mb-4 text-2xl font-semibold leading-tight text-ink md:text-[1.7rem]">
+          <h3 className="mb-4 text-2xl font-semibold leading-tight md:text-[1.7rem]">
             Websites built to{' '}
             <span
               style={{

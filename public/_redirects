@@ -1,1 +1,28 @@
+# Cloudflare Pages / Netlify routing for wenilo.com
+#
+# The site is a React SPA, so unknown paths must fall back to the shell
+# (/index.html) and let the client-side router take over.
+#
+# The build also prerenders each public route to dist/<route>/index.html
+# so crawlers and AI knowledge bases receive the real page text in the
+# first response. Those files are listed EXPLICITLY below, above the
+# catch-all, because a catch-all rule is evaluated before the static
+# asset lookup on some hosts — without these lines the prerendered
+# folders would never be served and every route would fall back to the
+# shell.
+#
+# Order matters: the top-most matching rule wins.
+#
+# One rule per prerendered route, then the SPA fallback for everything
+# else. If a prerendered route is added, add its line here too —
+# scripts/prerender.mjs writes the list of routes it renders.
+
+/ai-automation /ai-automation/index.html 200
+/3d-websites /3d-websites/index.html 200
+/voice-agents /voice-agents/index.html 200
+/ai-video-production /ai-video-production/index.html 200
+/contact /contact/index.html 200
+
+# SPA fallback — any other path returns the shell and the client router
+# resolves it (including the not-found page).
 /* /index.html 200

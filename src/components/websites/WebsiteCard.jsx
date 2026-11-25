@@ -114,7 +114,7 @@ export default function WebsiteCard({ project }) {
             {project.number} — {project.category}
           </p>
         )}
-        <h3 className="text-2xl font-semibold leading-tight text-ink md:text-[1.7rem]">
+        <h3 className="text-2xl font-semibold leading-tight md:text-[1.7rem]">
           {project.title}
         </h3>
         <p className="mt-3 text-muted">{project.description}</p>

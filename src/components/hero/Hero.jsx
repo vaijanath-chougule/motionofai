@@ -10,7 +10,7 @@ import { useCalendly } from '../../contexts/CalendlyContext';
 import { useSmoothScroll } from '../../contexts/SmoothScrollContext';
 import { prefersReducedMotion, isTouch } from '../../utils/device';
 
-const OFFERINGS = ['Premium 3D Websites', 'AI Voice Agents', 'AI Video Production'];
+const OFFERINGS = ['Premium 3D Websites', 'AI Voice Agents', 'AI Automation', 'AI Video Production'];
 
 /**
  * The hero is a PINNED scroll-scene. A full-bleed canvas plays a 152-
@@ -134,7 +134,7 @@ export default function Hero() {
             {/* Headline — 90% of original display-xl; "Customers" in Playfair italic */}
             <h1
               data-parallax="0.4"
-              className="font-semibold text-ink"
+              className="font-semibold"
               style={{ fontSize: 'clamp(3.15rem, 10.8vw, 10.8rem)', lineHeight: '0.92', letterSpacing: '-0.04em' }}
               aria-label="Get More Customers"
             >
@@ -174,7 +174,7 @@ export default function Hero() {
               ))}
             </div>
 
-            {/* CTAs — Schedule a Call gets a lavender glow wrap */}
+            {/* CTAs — Book a Call gets a lavender glow wrap */}
             <div className="mt-12 flex flex-col items-center gap-4 sm:flex-row" data-parallax="0.2">
               <span data-hero-cta style={{ filter: 'drop-shadow(0 8px 20px rgba(124,58,237,0.28))' }}>
                 <MagneticButton onClick={openCalendly} variant="primary" strength={0.5}>

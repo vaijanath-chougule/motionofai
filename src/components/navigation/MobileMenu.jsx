@@ -34,40 +34,47 @@ export default function MobileMenu({ open, onNavigate, onClose, activeSection })
   return (
     <div
       ref={root}
-      className="glass fixed inset-0 z-[850] flex flex-col justify-center px-8 opacity-0 lg:hidden"
+      className="glass fixed inset-0 z-[850] flex flex-col justify-start overflow-y-auto px-8 opacity-0 lg:hidden"
       style={{ backdropFilter: 'blur(28px) saturate(180%)' }}
     >
-      <ul className="flex flex-col gap-2">
-        {NAV_LINKS.map((link, i) => (
-          <li key={link.label} ref={(n) => (itemsRef.current[i] = n)}>
-            <Link
-              to={link.to}
-              onClick={(e) => {
-                onNavigate(e, link);
-                onClose();
-              }}
-              className={`block py-2 text-4xl font-medium tracking-tight transition-colors duration-300 ${
-                link.section === activeSection ? 'text-accent' : 'text-ink'
-              }`}
-            >
-              {link.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <div
-        className="mt-12"
-        ref={(n) => (itemsRef.current[NAV_LINKS.length] = n)}
-      >
-        <MagneticButton
-          onClick={() => {
-            onClose();
-            openCalendly();
-          }}
-          variant="primary"
+      {/* `my-auto` centres the menu when it fits and pins it to the top when
+          it does not, so on a short screen (320x480) the first link and the
+          CTA stay reachable instead of being clipped by justify-center. */}
+      <div className="my-auto">
+        <ul className="flex flex-col gap-2">
+          {NAV_LINKS.map((link, i) => (
+            <li key={link.label} ref={(n) => (itemsRef.current[i] = n)}>
+              <Link
+                to={link.to}
+                data-button-motion=""
+                onClick={(e) => {
+                  onNavigate(e, link);
+                  onClose();
+                }}
+                aria-current={link.section === activeSection ? 'page' : undefined}
+                className={`block py-2 text-4xl font-medium tracking-tight transition-colors duration-300 ${
+                  link.section === activeSection ? 'text-accent' : 'text-ink'
+                }`}
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div
+          className="mt-12"
+          ref={(n) => (itemsRef.current[NAV_LINKS.length] = n)}
         >
-          {CTA.primary}
-        </MagneticButton>
+          <MagneticButton
+            onClick={() => {
+              onClose();
+              openCalendly();
+            }}
+            variant="primary"
+          >
+            {CTA.primary}
+          </MagneticButton>
+        </div>
       </div>
     </div>
   );

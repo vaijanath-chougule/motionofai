@@ -17,6 +17,7 @@ export const BRAND = {
 };
 
 export const NAV_LINKS = [
+  { label: 'AI Automation', to: '/ai-automation', section: 'ai-automation' },
   { label: '3D Websites', to: '/3d-websites', section: '3d-websites' },
   { label: 'AI Voice Agents', to: '/voice-agents', section: 'voice-agents' },
   { label: 'AI Video Production', to: '/ai-video-production', section: 'ai-video' },
@@ -24,13 +25,36 @@ export const NAV_LINKS = [
 ];
 
 export const CTA = {
-  primary: 'Schedule a Call',
+  primary: 'Book a Call',
   secondary: 'View Our Work',
 };
+
+// The service list, for the footer. Same routes as NAV_LINKS, minus the
+// Contact link (the contact row covers that) — so every division is
+// reachable from the bottom of the page as well as the top.
+export const SERVICE_LINKS = NAV_LINKS.filter((l) => l.section !== 'contact');
 
 // Single wenilo booking event — every CTA opens THIS same Calendly form
 // (via the global popup, see contexts/CalendlyContext). Change it in one place.
 export const CALENDLY_URL = 'https://calendly.com/vaibhavchougule2512/30min';
+
+// The 30-minute event above is written for 3D websites ("I'll show you a live
+// demo of a 3D cinematic website"), so it is the WRONG meeting for an AI
+// Automation prospect. Until the owner supplies an automation-specific or
+// service-neutral event, the AI Automation page uses this verified WhatsApp
+// link instead — same destination as the site's contact row, with the
+// automation enquiry prefilled. It opens only when the visitor clicks.
+//
+// To switch to a real booking link later: replace the URL below and the
+// page's CTA can go back to openCalendly().
+export const AUTOMATION_WHATSAPP_URL =
+  'https://wa.me/918600186550?text=' +
+  encodeURIComponent(
+    "Hi Wenilo! I'd like to talk about AI automation for my business. " +
+      'I want to stop replying to the same enquiries, chasing leads and sending ' +
+      'reminders manually. Can we discuss?',
+  );
+
 
 // Scroll-driven hero image sequence (Apple-style). Frames are served as
 // pre-optimised WebP from Cloudflare R2 (assets.wenilo.com).

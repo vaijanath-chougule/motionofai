@@ -22,8 +22,14 @@ export function useScrollReveal({ stagger = 0.12, y = 28, start = 'top 82%' } = 
     if (!el) return undefined;
 
     // Reduced motion: reveal instantly, no transform.
+    //
+    // The inline opacity MUST stay. `.reveal` carries `opacity: 0` in the
+    // stylesheet, so clearing the inline style here would drop the element
+    // back to invisible — the whole section would never appear for anyone
+    // who has reduced motion switched on. Only the transform is cleared,
+    // so no leftover offset is left behind.
     if (prefersReducedMotion()) {
-      gsap.set(el.querySelectorAll('.reveal'), { opacity: 1, y: 0, clearProps: 'all' });
+      gsap.set(el.querySelectorAll('.reveal'), { opacity: 1, y: 0, clearProps: 'transform' });
       return undefined;
     }
 

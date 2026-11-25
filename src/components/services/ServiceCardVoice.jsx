@@ -90,7 +90,7 @@ export default function ServiceCardVoice() {
 
         <div className="px-2 pb-2 text-center">
           <p className="eyebrow mb-3">02 — AI Voice Agents</p>
-          <h3 className="text-2xl font-semibold leading-tight text-ink md:text-[1.7rem]">
+          <h3 className="text-2xl font-semibold leading-tight md:text-[1.7rem]">
             A voice that answers, qualifies &amp; books —{' '}
               <span
                 style={{

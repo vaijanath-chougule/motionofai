@@ -5,7 +5,7 @@ export default function NotFound() {
     <main className="flex min-h-[100svh] flex-col items-center justify-center text-center">
       <div className="shell">
         <p className="eyebrow mb-6">404</p>
-        <h1 className="text-display-md font-semibold text-ink">
+        <h1 className="text-display-md font-semibold">
           This page took a <span className="text-accent">detour</span>.
         </h1>
         <p className="mx-auto mt-6 max-w-md text-lg text-muted">

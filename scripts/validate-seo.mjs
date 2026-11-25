@@ -11,8 +11,7 @@
  *      correct sitemap URL.
  *   3. dist/index.html contains a parseable JSON-LD graph with
  *      Organization + at least three Service entities (3D Websites,
- *      AI Voice Agents, AI Video Production).
- *   4. The four non-home routes return HTTP 200 on the live site.
+ *      AI Voice Agents, AI Video Production). *   4. The four non-home routes return HTTP 200 on the live site.
  *   5. /sitemap.xml and /robots.txt are reachable on the live site.
  *
  * What this script deliberately does NOT check:
@@ -45,6 +44,7 @@ const ROUTES = [
   '/',
   '/3d-websites',
   '/voice-agents',
+  '/ai-automation',
   '/ai-video-production',
   '/contact',
 ];
@@ -153,7 +153,64 @@ if (!localHome) {
 // ---------------------------------------------------------------------------
 // 4. Live HTTP reachability for each public route + sitemap + robots
 // ---------------------------------------------------------------------------
-console.log('\n[4] live HTTP reachability');
+console.log('\n[4] prerendered body content (local dist)');
+// Per-route content smoke-test. After the build-time prerender runs,
+// each dist/<path>/index.html carries the same real business text a
+// text-based extractor (and AI knowledge base importer) sees. This
+// check is the canonical confirmation that prerender actually fired.
+const PRERENDER_EXPECTATIONS = {
+  '/':                        ['Get More Customers', 'Premium 3D Websites', 'AI Voice Agents', 'AI Video Production', 'Book a Call', 'What We Build'],
+  '/3d-websites':             ['Websites that feel', 'Alta Yacht', 'Book a Call'],
+  '/voice-agents':            ['AI Voice Agents', 'Follow an inbound call', 'View Transcript', 'Audio unavailable', 'AI Voice Agents FAQs', 'Book a Call'],
+  '/ai-automation':           ['AI Automation', 'for the work you repeat', 'Example workflow', 'Website enquiry', 'Team notified', 'AI Automation FAQs', 'Book a Call'],
+  '/ai-video-production':     ['AI Video Production', '100% AI generated', 'Book a Call', 'Visual Content'],
+  '/contact':                 ['admin@wenilo.com', 'Book a Call', '+91 8600186550', 'Talk'],
+};
+for (const route of ROUTES) {
+  const localPath = route === '/' ? 'index.html' : `${route.slice(1)}/index.html`;
+  const html = readLocal(localPath);
+  if (!html) {
+    fail(`dist/${localPath} missing — prerender did not produce this file.`);
+    continue;
+  }
+  // Verify per-page head tags actually landed in the head, not the body.
+  const head = html.match(/<head[^>]*>([\s\S]*?)<\/head>/i);
+  if (!head) {
+    fail(`dist/${localPath} has no <head>`);
+    continue;
+  }
+  const headContent = head[1];
+
+  // Per-page <title>?
+  const titleMatch = headContent.match(/<title>([^<]+)<\/title>/i);
+  if (titleMatch) pass(`${route.padEnd(22)} <title> = ${JSON.stringify(titleMatch[1])}`);
+  else fail(`${route} <head> has no <title>`);
+
+  // Per-page canonical?
+  const canonMatch = headContent.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i);
+  if (canonMatch) pass(`${route.padEnd(22)} canonical = ${canonMatch[1]}`);
+  else fail(`${route} <head> has no <link rel="canonical">`);
+
+  // Real visible body text? (proves prerender ran, not just the SPA shell)
+  const body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+  const bodyText = (body ? body[1] : '')
+    .replace(/<script[\s\S]*?<\/script>/g, '')
+    .replace(/<style[\s\S]*?<\/style>/g, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (bodyText.length < 200) {
+    fail(`${route} body text is ${bodyText.length} chars (prerender likely did not run). Expected >= 200.`);
+  } else {
+    pass(`${route.padEnd(22)} body text = ${bodyText.length} chars (prerendered)`);
+  }
+
+  // Per-route content smoke-test.
+  const expected = PRERENDER_EXPECTATIONS[route] || [];
+  const missing = expected.filter((s) => !bodyText.includes(s));
+  if (missing.length === 0) pass(`${route.padEnd(22)} body contains all expected phrases (${expected.length})`);
+  else fail(`${route} body missing: ${missing.map((s) => JSON.stringify(s)).join(', ')}`);
+}
 for (const route of ROUTES) {
   const url = `${BASE}${route === '/' ? '/' : route}`;
   try {

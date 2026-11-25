@@ -58,7 +58,7 @@ export default function Process() {
       <div className="shell">
         <div className="mb-16 max-w-2xl">
           <p className="reveal eyebrow mb-6">The Process</p>
-          <h2 className="reveal text-display-md font-semibold text-ink">
+          <h2 className="reveal text-display-md font-semibold">
             Five steps to <span className="text-accent">more customers</span>.
           </h2>
         </div>
@@ -80,7 +80,7 @@ export default function Process() {
                   {step.n}
                 </span>
                 <div>
-                  <h3 className="text-xl font-semibold text-ink">{step.title}</h3>
+                  <h3 className="text-xl font-semibold">{step.title}</h3>
                   <p className="mt-2 max-w-[15rem] text-sm leading-relaxed text-muted">
                     {step.copy}
                   </p>

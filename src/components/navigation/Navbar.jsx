@@ -28,6 +28,7 @@ export default function Navbar() {
   const routeSection =
     location.pathname === '/3d-websites' ? '3d-websites' :
     location.pathname === '/voice-agents' ? 'voice-agents' :
+    location.pathname === '/ai-automation' ? 'ai-automation' :
     location.pathname === '/ai-video-production' ? 'ai-video' :
     null;
 
@@ -127,15 +128,15 @@ export default function Navbar() {
     <>
       <header className="pointer-events-none fixed inset-x-0 top-0 z-[900] flex justify-center">
         <nav
-          className={`glass pointer-events-auto mt-4 flex items-center gap-6 rounded-full transition-all duration-500 ease-premium ${
-            scrolled ? 'scale-[0.97] px-4 py-2' : 'px-5 py-2.5'
+          className={`glass pointer-events-auto mt-4 flex items-center gap-3 rounded-full transition-all duration-500 ease-premium xl:gap-6 ${
+            scrolled ? 'scale-[0.97] px-4 py-2' : 'px-4 py-2.5 xl:px-5'
           }`}
           style={{ width: 'min(1180px, calc(100vw - 2rem))' }}
         >
           <Link
             to="/"
             onClick={handleLogoClick}
-            className="flex items-center gap-2 pr-2"
+            className="flex items-center gap-2 pr-1 xl:gap-2 xl:pr-2"
             onMouseEnter={() => setCursor('hover')}
             onMouseLeave={resetCursor}
             aria-label="wenilo home"
@@ -153,7 +154,8 @@ export default function Navbar() {
                     onClick={(e) => handleHashNav(e, link)}
                     onMouseEnter={() => setCursor('hover')}
                     onMouseLeave={resetCursor}
-                    className={`relative rounded-full px-4 py-2 text-sm transition-colors duration-300 ${
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`relative whitespace-nowrap rounded-full px-2.5 py-2 text-sm transition-colors duration-300 xl:px-4 ${
                       isActive
                         ? 'bg-accent-soft text-accent'
                         : 'text-muted hover:bg-accent-soft hover:text-accent'
@@ -203,7 +205,7 @@ export default function Navbar() {
               <MagneticButton
                 onClick={openCalendly}
                 variant="primary"
-                className="px-6 py-3 text-sm"
+                className="px-4 py-3 text-sm xl:px-6"
                 strength={0.5}
               >
                 {CTA.primary}

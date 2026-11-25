@@ -98,7 +98,7 @@ export default function VoiceCallCard({ to }) {
 
         {/* Middle: Lead details */}
         <div>
-          <h3 className="mb-2 text-[19px] font-semibold leading-tight text-ink">
+          <h3 className="mb-2 text-[19px] font-semibold leading-tight">
             Priya — 3BHK Enquiry
           </h3>
           <p className="text-sm leading-relaxed" style={{ color: '#64748b' }}>
@@ -169,7 +169,7 @@ export default function VoiceCallCard({ to }) {
       {/* Card footer — title and arrow only */}
       <div className="flex items-center justify-between px-6 py-5">
         <div>
-          <h4 className="text-base font-semibold text-ink">Wenilo Voice Agent</h4>
+          <h4 className="text-base font-semibold">Wenilo Voice Agent</h4>
           <p className="text-xs text-muted">AI Voice Agent</p>
         </div>
         <span className="flex h-8 w-8 items-center justify-center rounded-full border border-hairline transition-all duration-500 ease-premium group-hover:border-accent group-hover:bg-accent">

@@ -44,7 +44,10 @@ export default function Home() {
   // opening the Voice card navigates instantly instead of waiting on a
   // cold fetch. Purely a prefetch — no behaviour or UI change.
   useEffect(() => {
-    const prefetch = () => import('./VoiceAgentPage');
+    const prefetch = () => {
+      import('./VoiceAgentPage');
+      import('./AIAutomationPage');
+    };
     const ric = window.requestIdleCallback;
     const id = ric ? ric(prefetch, { timeout: 2500 }) : setTimeout(prefetch, 1500);
     return () => (ric ? window.cancelIdleCallback?.(id) : clearTimeout(id));

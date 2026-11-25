@@ -1,3 +1,5 @@
+import FaqSection from '../components/automation/FaqSection';
+import { VIDEO_FAQS } from '../data/serviceFaqs';
 import AIVideoProduction from '../components/sections/AIVideoProduction';
 import AIVideoCTA from '../components/sections/AIVideoCTA';
 
@@ -39,6 +41,7 @@ export default function AIVideoProductionPage() {
     <main className="relative">
       {head}
       <AIVideoProduction />
+      <FaqSection title="Video Production FAQs" questions={VIDEO_FAQS} />
       <AIVideoCTA />
     </main>
   );

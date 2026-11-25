@@ -65,6 +65,7 @@ const MagneticButton = forwardRef(function MagneticButton(
   );
 
   const hoverProps = {
+    'data-button-motion': '',
     onMouseEnter: () => setCursor('hover'),
     onMouseLeave: () => resetCursor(),
     className: `${base} ${VARIANTS[variant]} ${className}`,

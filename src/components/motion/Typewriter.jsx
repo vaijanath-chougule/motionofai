@@ -92,7 +92,11 @@ export default function Typewriter({
       if (caretAt >= 0 && cells[caretAt]) {
         cells[caretAt].classList.remove('is-caret-before', 'is-caret-after');
       }
-      cells[nextCaret].classList.add(nextClass);
+      // The boundary cell can be past the end when the phrase has been
+      // fully erased — guard it, or the rAF loop throws every frame.
+      if (cells[nextCaret]) {
+        cells[nextCaret].classList.add(nextClass);
+      }
       caretAt = nextCaret;
     };
 

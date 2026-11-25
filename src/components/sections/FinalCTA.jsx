@@ -9,6 +9,7 @@ import { prefersReducedMotion } from '../../utils/device';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 import MagneticButton from '../common/MagneticButton';
 import BrandWordmark from '../brand/BrandWordmark';
+import ServiceLinkRow from '../common/ServiceLinkRow';
 import { CTA } from '../../utils/constants';
 import { useCalendly } from '../../contexts/CalendlyContext';
 
@@ -170,7 +171,7 @@ export default function FinalCTA() {
             Let's Talk
           </span>
         </div>
-        <h2 className="reveal max-w-5xl text-display-lg font-bold leading-[1.05] text-ink">
+        <h2 className="reveal max-w-5xl text-display-lg font-bold leading-[1.05]">
           Ready to get{' '}
           <span
             style={{
@@ -252,6 +253,12 @@ export default function FinalCTA() {
               </MagneticButton>
             </div>
           </div>
+        </div>
+
+        {/* Service links — the footer-level discovery, and the enquiry
+            service selection when this band is reached from /contact. */}
+        <div className="reveal w-full">
+          <ServiceLinkRow label="Explore our services" />
         </div>
       </div>
 

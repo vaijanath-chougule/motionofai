@@ -1,11 +1,16 @@
 import { Link } from 'react-router-dom';
 import Logo from '../navigation/Logo';
-import { BRAND } from '../../utils/constants';
+import { BRAND, SERVICE_LINKS } from '../../utils/constants';
 import { useCursor } from '../../contexts/CursorContext';
 
 /**
- * Minimal footer — brand, contact channels, and the promise one last
- * time. Restraint on purpose: the last thing you read is the message.
+ * Minimal footer — brand, contact channels, service links, and the promise
+ * one last time. Restraint on purpose: the last thing you read is the
+ * message.
+ *
+ * Service links point at the existing routes only — the same list the
+ * navbar uses, so a visitor can reach every division from the bottom of
+ * the page as well as the top.
  */
 export default function Footer() {
   const { setCursor, resetCursor } = useCursor();
@@ -24,6 +29,21 @@ export default function Footer() {
               The growth studio for 3D websites, AI voice agents & AI video.
             </p>
           </div>
+
+          <nav className="flex flex-col gap-4">
+            <span className="eyebrow">Services</span>
+            {SERVICE_LINKS.map((s) => (
+              <Link
+                key={s.label}
+                to={s.to}
+                onMouseEnter={() => setCursor('hover')}
+                onMouseLeave={resetCursor}
+                className="text-lg text-ink transition-colors duration-300 hover:text-accent"
+              >
+                {s.label}
+              </Link>
+            ))}
+          </nav>
 
           <nav className="flex flex-col gap-4">
             <span className="eyebrow">Connect</span>

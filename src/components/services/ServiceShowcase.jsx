@@ -2,18 +2,20 @@ import { useScrollReveal } from '../../hooks/useScrollReveal';
 import ServiceCard3D from './ServiceCard3D';
 import ServiceCardVoice from './ServiceCardVoice';
 import ServiceCardVideo from './ServiceCardVideo';
+import ServiceCardAutomation from './ServiceCardAutomation';
 
 /**
  * ServiceShowcase — replaces the three stacked service sections with one
- * full-height stage of three premium cards. Composes the existing pieces
+ * full-height stage of premium cards. Composes the existing pieces
  * (SpherePlaceholder + Flip handoff, cinematic media) rather than
  * duplicating them.
  *
- * Grid: three equal columns on desktop (each card carries the same
- * visual weight / attention), tablet 2-up, mobile single column. Equal
- * heights via `items-stretch`. 32px gutters, capped at 1500px. Section
- * ids for 3D / Voice / Video live on the cards so the existing nav
- * anchors keep working.
+ * Grid: three equal columns on desktop for cards 01–03 (each card carries
+ * the same visual weight / attention), tablet 2-up, mobile single column.
+ * Equal heights via `items-stretch`. 32px gutters, capped at 1500px.
+ * Card 04 (AI Automation) spans the full row so its flow visual has room
+ * to read — the three cards above it are unchanged. Section ids for 3D /
+ * Voice / Video live on the cards so the existing nav anchors keep working.
  */
 export default function ServiceShowcase() {
   const scope = useScrollReveal({ stagger: 0.16, start: 'top 78%' });
@@ -64,9 +66,9 @@ export default function ServiceShowcase() {
             </span>
           </div>
 
-          {/* Heading — "Three ways to" dark; "get" blue→violet; "more customers." full gradient */}
-          <h2 className="reveal text-display-md font-bold leading-[1.05] text-ink">
-            Three ways to{' '}
+          {/* Heading — "Four ways to" dark; "get" blue→violet; "more customers." full gradient */}
+          <h2 className="reveal text-display-md font-bold leading-[1.05]">
+            Four ways to{' '}
             <span
               style={{
                 backgroundImage: 'linear-gradient(135deg, #2563eb 0%, #7c3aed 100%)',
@@ -95,6 +97,7 @@ export default function ServiceShowcase() {
           <ServiceCard3D />
           <ServiceCardVoice />
           <ServiceCardVideo />
+          <ServiceCardAutomation />
         </div>
       </div>
     </section>
