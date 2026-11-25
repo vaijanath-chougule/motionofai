@@ -18,28 +18,31 @@ export default function MobileMenu({ open, onNavigate, onClose, activeSection })
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    if (open) {
-      gsap.set(el, { pointerEvents: 'auto' });
-      gsap.to(el, { autoAlpha: 1, duration: 0.5, ease: EASE.premium });
-      gsap.fromTo(
-        itemsRef.current,
-        { y: 40, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.7, stagger: 0.06, ease: EASE.premium, delay: 0.12 },
-      );
-    } else {
-      gsap.to(el, { autoAlpha: 0, duration: 0.4, ease: EASE.premium, pointerEvents: 'none' });
-    }
+
+    const fade = gsap.to(el, { autoAlpha: open ? 1 : 0, duration: open ? 0.5 : 0.4, ease: EASE.premium });
+    if (!open) return () => fade.kill();
+
+    const enter = gsap.fromTo(
+      itemsRef.current,
+      { y: 40, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.7, stagger: 0.06, ease: EASE.premium, delay: 0.12 },
+    );
+    return () => {
+      fade.kill();
+      enter.kill();
+    };
   }, [open]);
 
   return (
     <div
       ref={root}
-      className="glass fixed inset-0 z-[850] flex flex-col justify-start overflow-y-auto px-8 opacity-0 lg:hidden"
+      inert={!open}
+      data-lenis-prevent=""
+      className="glass fixed inset-0 z-[850] flex flex-col justify-start overflow-y-auto overscroll-contain px-8 py-20 opacity-0 lg:hidden"
       style={{ backdropFilter: 'blur(28px) saturate(180%)' }}
     >
-      {/* `my-auto` centres the menu when it fits and pins it to the top when
-          it does not, so on a short screen (320x480) the first link and the
-          CTA stay reachable instead of being clipped by justify-center. */}
+      {/* Auto margins center the links when there is room. On short screens
+          the menu scrolls, with padding to clear the floating navigation. */}
       <div className="my-auto">
         <ul className="flex flex-col gap-2">
           {NAV_LINKS.map((link, i) => (
