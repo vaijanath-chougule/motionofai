@@ -162,7 +162,7 @@ const PRERENDER_EXPECTATIONS = {
   '/':                        ['Get More Customers', 'Premium 3D Websites', 'AI Voice Agents', 'AI Video Production', 'Book a Call', 'What We Build'],
   '/3d-websites':             ['Websites that feel', 'Alta Yacht', 'Book a Call'],
   '/voice-agents':            ['AI Voice Agents', 'Follow an inbound call', 'View Transcript', 'Audio unavailable', 'AI Voice Agents FAQs', 'Book a Call'],
-  '/ai-automation':           ['AI Automation', 'for the work you repeat', 'Example workflow', 'Website enquiry', 'Team notified', 'AI Automation FAQs', 'Book a Call'],
+  '/ai-automation':           ['AI Automation', 'for the work you repeat', 'How we handle one enquiry', 'Enquiry arrives', 'Team notified', 'Illustrative monthly impact', 'AI Automation FAQs', 'Book a Call'],
   '/ai-video-production':     ['AI Video Production', '100% AI generated', 'Book a Call', 'Visual Content'],
   '/contact':                 ['admin@wenilo.com', 'Book a Call', '+91 8600186550', 'Talk'],
 };

@@ -13,7 +13,7 @@ export default function ServiceOverview() {
     <section id="services" aria-labelledby="automation-services-title" className="relative scroll-mt-24 bg-canvas pb-6 pt-1 sm:pb-8">
       <div className="shell">
         <h2 id="automation-services-title" className="text-center text-display-sm font-bold">
-          What can we <em className="text-accent">connect</em>?
+          What can we <em className="text-accent">connect?</em>
         </h2>
         <div role="group" aria-label="Automation services" className="mx-auto mt-6 flex max-w-4xl flex-wrap justify-center gap-2.5">
           {SERVICE_AREAS.map(({ id, label }, index) => (
