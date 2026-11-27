@@ -11,25 +11,13 @@ import MagneticButton from '../components/common/MagneticButton';
 import { useCalendly } from '../contexts/CalendlyContext';
 import { prefersReducedMotion } from '../utils/device';
 import { CTA } from '../utils/constants';
-import JourneySteps from '../components/common/JourneySteps';
 import FaqSection from '../components/automation/FaqSection';
-import { CALL_JOURNEY } from '../data/enquiryJourneys';
 import { VOICE_FAQS } from '../data/serviceFaqs';
 
 /**
- * /voice-agents — four scenes share a persistent sphere and phone finale.
- *
- * The living sphere is ONE persistent object anchored to the viewport
- * (sticky stage). Its position changes from the hero to the demo, benefits and the
- * phone. Scroll is used purely to ACTIVATE a scene; each move eases with a
- * settle-and-hold at the edge (power3.inOut, then it rests until the next
- * scene triggers) so it "arrives" like an Apple product animation rather
- * than bouncing off a wall. Content does not slide up from below — it
- * fades into its final position when its scene becomes active.
- *
- * Untouched: the sphere itself, its breathing loop, the GSAP Flip entrance
- * from the home page, and the phone-finale mechanism. Only the journey's
- * timing/positions and the content layout are authored here.
+ * A sticky stage carries one sphere through the voice scenes and into the
+ * phone. The sphere holds its position through each panel and follows the
+ * same scroll path in either direction.
  */
 
 // Sphere resting positions per scene (x offset from centre + scale of the
@@ -37,18 +25,20 @@ import { VOICE_FAQS } from '../data/serviceFaqs';
 // sphere centred behind the stacked, glass content so nothing overflows.
 const DESKTOP_POS = [
   { x: '24vw', y: '6vh', scale: 0.92 }, // 0 hero      — right
-  { x: '26vw', y: '0vh', scale: 0.66 }, // 1 live demo — right
-  { x: '-28vw', y: '0vh', scale: 0.66 }, // 2 why      — left
-  { x: '0vw', y: '0vh', scale: 0.3 }, // 3 book        — centre → phone
+  { x: '-26vw', y: '0vh', scale: 0.66 }, // 1 intro       — left
+  { x: '26vw', y: '0vh', scale: 0.66 }, // 2 transcripts — right
+  { x: '-28vw', y: '0vh', scale: 0.66 }, // 3 why         — left
+  { x: '0vw', y: '0vh', scale: 0.3 }, // 4 phone        — centre
 ];
 // Mobile: no room to flank the copy left/right, so the sphere lifts into
 // the UPPER area (y offset) as a subtle backdrop while content stacks below
 // it — legible, no overlap. It drops back to centre for the phone finale.
 const MOBILE_POS = [
   { x: '0vw', y: '-24vh', scale: 0.64 }, // 0 hero
-  { x: '0vw', y: '-32vh', scale: 0.34 }, // 1 live demo
-  { x: '0vw', y: '-32vh', scale: 0.34 }, // 2 why
-  { x: '0vw', y: '0vh', scale: 0.32 }, // 3 book — centre → phone (a touch larger)
+  { x: '0vw', y: '-30vh', scale: 0.32 }, // 1 intro
+  { x: '0vw', y: '-29vh', scale: 0.3 }, // 2 transcripts
+  { x: '0vw', y: '-30vh', scale: 0.32 }, // 3 why
+  { x: '0vw', y: '0vh', scale: 0.32 }, // 4 phone
 ];
 
 export default function VoiceAgentPage() {
@@ -69,6 +59,7 @@ export default function VoiceAgentPage() {
     if (lenis) lenis.scrollTo(0, { immediate: true });
     else window.scrollTo(0, 0);
 
+    const media = gsap.matchMedia();
     const ctx = gsap.context(() => {
       const reduce = prefersReducedMotion();
 
@@ -96,7 +87,7 @@ export default function VoiceAgentPage() {
       // Each scene's [data-reveal] elements fade to opacity 1 when the
       // scene becomes active. No y-translate → nothing scrolls in from an
       // edge. Opacity-only also leaves transforms free for card hovers.
-      const panels = gsap.utils.toArray('[data-va-panel]');
+      const panels = Array.from(scene.current.querySelectorAll('[data-va-panel]'));
       panels.forEach((panel) => {
         const items = panel.querySelectorAll('[data-reveal]');
         if (!items.length) return;
@@ -117,145 +108,83 @@ export default function VoiceAgentPage() {
         );
       });
 
-      const faq = scene.current.querySelector('#faq');
-      const setStageOpacity = gsap.quickSetter(stage.current, 'opacity');
-      const syncStageOpacity = () => {
-        const viewport = stage.current.clientHeight;
-        const { top, bottom } = faq.getBoundingClientRect();
-        const beforeFaq = gsap.utils.clamp(0, 1, (top / viewport - 0.82) / 0.18);
-        const afterFaq = gsap.utils.clamp(0, 1, (0.38 - bottom / viewport) / 0.38);
-        const opacity = Math.max(beforeFaq, afterFaq);
-        setStageOpacity(reduce ? Math.round(opacity) : opacity);
-      };
-      // Fade the sticky artwork before the FAQ surface crosses it, then reveal the finale.
-      ScrollTrigger.create({
-        trigger: faq,
-        start: 'top bottom',
-        end: 'bottom top',
-        onUpdate: syncStageOpacity,
-        onRefresh: syncStageOpacity,
-      });
-
-      // Finale surface starts hidden below the fold (set before the reduced-
-      // motion guard so it is never left parked in the centre).
       gsap.set(phone.current, { yPercent: 140 });
       gsap.set(screenGlow.current, { opacity: 0 });
       gsap.set(screenUI.current, { opacity: 0, y: 14 });
 
       if (reduce) {
-        gsap.set(mover.current, { x: '0vw', y: '0vh', scale: 0.6 });
+        gsap.set(stage.current, { position: 'relative' });
+        gsap.set(mover.current, (window.matchMedia('(min-width: 768px)').matches ? DESKTOP_POS : MOBILE_POS)[0]);
         return;
       }
 
-      // Gentle continuous glow shift so it feels alive, not static.
-      // Desktop only: animating `filter` forces the browser to re-composite
-      // the blurred sphere subtree every frame, which janks scroll on phones
-      // — and a saturate 1 → 1.15 pulse is imperceptible on a small screen.
-      // Dropping it on mobile keeps the sphere journey smooth.
-      if (window.matchMedia('(min-width: 768px)').matches) {
-        gsap.to(sphere.current, {
-          filter: 'saturate(1.15)',
-          repeat: -1,
-          yoyo: true,
-          duration: 4,
-          ease: 'sine.inOut',
+      const setupJourney = (positions, mobile) => {
+        gsap.set(mover.current, positions[0]);
+        if (mobile) gsap.set(sphere.current, { willChange: 'auto' });
+
+        // One playhead drives the orb and phone. Each unit of timeline time
+        // is a transition into a panel, followed by a hold in scroll space.
+        const journey = gsap.timeline({ paused: true });
+        positions.slice(1).forEach((position, index) => {
+          journey.to(mover.current, { ...position, ease: 'sine.inOut', duration: 1 }, index);
         });
-      }
+        const phoneStart = positions.length - 2;
+        journey
+          .to(phone.current, { yPercent: 0, ease: EASE.soft, duration: 1 }, phoneStart)
+          .to(screenGlow.current, { opacity: 1, duration: 0.4 }, phoneStart + 0.6)
+          .to(screenUI.current, { opacity: 1, y: 0, duration: 0.25 }, phoneStart + 0.75);
 
-      // ---- The sphere's scene-to-scene journey ----
-      // Per-scene triggers (not a linear scrub): when a scene activates the
-      // sphere eases to that scene's position and then RESTS there until the
-      // next scene triggers — the deliberate "arrive and settle" hold.
-      // will-change is a promise to the compositor, not a speed switch: every
-      // promoted element keeps a live texture for as long as the hint stands.
-      // The sphere and the phone are big, soft-shadowed, blurred subtrees, so
-      // holding three of those resident for the whole page costs real GPU
-      // memory on a phone — and memory pressure is what turns a smooth scrub
-      // into a stuttering one. So on mobile we promote only for the moments
-      // something is actually moving, then hand the memory back. Desktop keeps
-      // the permanent hint it has always had.
-      const promote = (el, value = 'transform') => {
-        if (el) el.style.willChange = value;
-      };
-      const release = (el) => {
-        if (el) el.style.willChange = 'auto';
-      };
+        const scrub = gsap.quickTo(journey, 'time', { duration: 0.32, ease: EASE.soft });
+        let transitions = [];
+        const update = (trigger, immediate) => {
+          if (!transitions.length) return;
+          const scroll = trigger.scroll() - trigger.start;
+          const index = transitions.findIndex(({ end }) => scroll < end);
+          let time = transitions.length;
+          if (index !== -1) {
+            const { start, end } = transitions[index];
+            time = index + gsap.utils.clamp(0, 1, (scroll - start) / (end - start));
+          }
 
-      const setupJourney = (POS, mobile) => {
-        gsap.set(mover.current, POS[0]);
-
-        // Start from released on mobile; the JSX hint is the desktop default.
-        // The phone keeps its existing layer for the whole finale.
-        if (mobile) {
-          release(mover.current);
-          release(sphere.current);
-        }
-
-        let sceneTween;
-        let finaleTrigger;
-        const moveTo = (i) => {
-          // A scroll jump can skip the finale’s active range entirely.
-          if (finaleTrigger && finaleTrigger.scroll() >= finaleTrigger.start) return;
-          sceneTween?.kill();
-          sceneTween = gsap.to(mover.current, {
-            ...POS[i],
-            duration: 1.15,
-            ease: 'power3.inOut',
-            onStart: mobile ? () => promote(mover.current) : undefined,
-            onComplete: mobile ? () => release(mover.current) : undefined,
-          });
+          if (immediate) {
+            scrub.tween.pause();
+            journey.time(time);
+          } else {
+            scrub(time);
+          }
         };
 
-        const lastIndex = panels.length - 1;
-        panels.slice(0, lastIndex).forEach((panel, i) => {
-          ScrollTrigger.create({
-            trigger: panel,
-            start: 'top 60%',
-            end: 'bottom 40%',
-            onEnter: () => moveTo(i),
-            onEnterBack: () => moveTo(i),
-          });
-        });
-
-        // Phone finale — the WHOLE finale (sphere centring + phone rising +
-        // screen waking) is scrubbed by scroll on ONE timeline, so the sphere
-        // reaches the centre of the phone at the exact same scroll position the
-        // phone finishes rising. Because that endpoint is 'top top' (the last
-        // section fills the viewport = end of page), the animation completes
-        // precisely as scrolling ends — no leftover scroll, and the sphere is
-        // never left centred while the phone is still on its way up.
-        const finaleTimeline = gsap.timeline({
-          scrollTrigger: {
-            trigger: finale.current,
-            start: 'top 60%',
-            end: 'top top',
-            scrub: 1,
-            onEnter: () => sceneTween?.kill(),
-            onEnterBack: () => sceneTween?.kill(),
-            onToggle: ({ isActive }) => {
-              if (!mobile) return;
-              if (isActive) promote(mover.current);
-              else release(mover.current);
-            },
+        ScrollTrigger.create({
+          trigger: scene.current,
+          start: 'top top',
+          end: () => '+=' + finale.current.offsetTop,
+          onUpdate: (trigger) => update(trigger, false),
+          onRefresh: (trigger) => {
+            const viewport = stage.current.clientHeight;
+            transitions = panels.slice(1).map((panel, index) => {
+              const isFinale = panel === finale.current;
+              return {
+                start: Math.max(
+                  panels[index].offsetTop + viewport * 0.12,
+                  panel.offsetTop - viewport * (isFinale ? 1 : 1.2),
+                ),
+                end: panel.offsetTop - (isFinale ? 0 : viewport * 0.25),
+              };
+            });
+            update(trigger, true);
           },
         });
-        finaleTrigger = finaleTimeline.scrollTrigger;
-        finaleTimeline
-          .fromTo(mover.current, POS[lastIndex - 1], {
-            ...POS[lastIndex], ease: 'none', duration: 1, immediateRender: false,
-          }, 0)
-          .to(phone.current, { yPercent: 0, ease: 'power2.out', duration: 1 }, 0)
-          .to(screenGlow.current, { opacity: 1, duration: 0.4 }, 0.6)
-          .to(screenUI.current, { opacity: 1, y: 0, duration: 0.4 }, 0.75);
       };
 
-      const mm = gsap.matchMedia();
-      mm.add('(min-width: 768px)', () => setupJourney(DESKTOP_POS, false));
-      mm.add('(max-width: 767px)', () => setupJourney(MOBILE_POS, true));
+      media.add('(min-width: 768px)', () => setupJourney(DESKTOP_POS, false));
+      media.add('(max-width: 767px)', () => setupJourney(MOBILE_POS, true));
     }, scene);
 
     ScrollTrigger.refresh();
-    return () => ctx.revert();
+    return () => {
+      media.revert();
+      ctx.revert();
+    };
   }, []);
 
   // Per-page metadata — see Home.jsx for rationale.
@@ -288,12 +217,9 @@ export default function VoiceAgentPage() {
         ref={scene}
         className="relative"
         onToggleCapture={() => ScrollTrigger.refresh(true)}
-        onTransitionEndCapture={(event) => {
-          if (event.propertyName === 'block-size') ScrollTrigger.refresh(true);
-        }}
       >
         {/* Persistent stage: phone (behind) + sphere (on top), pinned. */}
-        <div ref={stage} data-voice-stage className="pointer-events-none sticky top-0 h-[100svh] overflow-hidden">
+        <div ref={stage} data-voice-stage aria-hidden="true" className="pointer-events-none sticky top-0 h-[100svh] overflow-hidden">
           {/* Phone — desktop only; mobile gets a static copy inside the finale content */}
           <div className="absolute inset-0 hidden items-center justify-center md:flex">
             <Phone ref={phone} glowRef={screenGlow} uiRef={screenUI} />
@@ -301,8 +227,8 @@ export default function VoiceAgentPage() {
           <div className="absolute inset-0 flex items-center justify-center">
             <div
               ref={mover}
-              className="gpu relative z-10"
-              style={{ width: 'min(72vw, 600px)', willChange: 'transform' }}
+              className="gpu relative z-10 md:will-change-transform"
+              style={{ width: 'min(72vw, 600px)' }}
             >
               <SpherePlaceholder ref={sphere} breathe className="w-full" />
             </div>
@@ -310,7 +236,7 @@ export default function VoiceAgentPage() {
         </div>
 
         {/* Scenes activate over the pinned stage. */}
-        <div className="relative z-10 -mt-[100svh]">
+        <div className="relative z-10 -mt-[100svh] space-y-12 md:space-y-24 xl:space-y-32">
           {/* ===== 1 · HERO — sphere right ===== */}
           <Scene side="left" width="md:max-w-[48%]" vAlign="end">
             {/* AI VOICE AGENTS pill badge — matches AI Video Production badge style */}
@@ -367,9 +293,9 @@ export default function VoiceAgentPage() {
                 variant="secondary"
                 strength={0.5}
                 className="w-full sm:w-auto"
-                href="#live-demo"
+                href="#conversation-transcripts"
               >
-                Watch Live Demo
+                See Example Transcripts
               </MagneticButton>
             </div>
 
@@ -393,13 +319,10 @@ export default function VoiceAgentPage() {
             </div>
           </Scene>
 
-          {/* ===== 2 · LIVE DEMO — sphere right ===== */}
-          <Scene id="live-demo" side="left" width="md:max-w-[54%]">
-            <p data-reveal className="eyebrow mb-3 opacity-0">
-              Hear It In Action
-            </p>
+          {/* ===== 2 · CALL COVERAGE — sphere left ===== */}
+          <Scene id="live-demo" side="right" width="md:max-w-[48%]">
             <h2 data-reveal className="text-display-sm font-semibold opacity-0">
-              Real AI{' '}
+              Keep customer{' '}
               <span
                 style={{
                   backgroundImage: 'linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #22d3ee 100%)',
@@ -409,24 +332,42 @@ export default function VoiceAgentPage() {
                   color: 'transparent',
                 }}
               >
-                Conversations.
+                calls covered.
               </span>
             </h2>
-            <div className="mt-6 rounded-[24px] border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-violet-50 p-3.5 sm:p-5">
-              <h3 className="text-xl font-semibold">Follow an inbound call</h3>
-              <p className="mb-3 mt-1 text-sm text-muted">Illustrative call journey</p>
-              <JourneySteps steps={CALL_JOURNEY} label="Call journey steps" />
+            <div
+              data-reveal
+              className="mt-7 grid overflow-hidden rounded-[26px] border border-surface-border bg-surface opacity-0 divide-y divide-surface-border sm:mt-9 xl:grid-cols-2 xl:divide-x xl:divide-y-0"
+            >
+              <div className="p-5 sm:p-7">
+                <h3 className="text-xl font-semibold">When no one can pick up</h3>
+                <p className="mt-3 text-base leading-relaxed text-muted">
+                  Calls go to voicemail when your team is busy or the office closes. Routine questions
+                  and callbacks pile up, and new enquiries wait for a reply.
+                </p>
+              </div>
+              <div className="bg-blue-50/70 p-5 sm:p-7">
+                <h3 className="text-xl font-semibold">A first response, 24/7</h3>
+                <p className="mt-3 text-base leading-relaxed text-muted">
+                  Wenilo answers incoming calls, handles routine questions, and takes appointment requests.
+                  If someone needs your team, the agent captures the details for a callback.
+                </p>
+              </div>
             </div>
-            <p className="mt-8 text-sm font-semibold text-muted">Example conversation transcripts</p>
-            <div className="mt-3 grid gap-5 sm:grid-cols-2">
+          </Scene>
+
+          {/* ===== 3 · TRANSCRIPTS — sphere right ===== */}
+          <Scene id="conversation-transcripts" side="left" width="md:max-w-[54%]">
+            <h2 data-reveal className="text-display-sm font-semibold opacity-0">Example conversation transcripts</h2>
+            <div className="mt-6 grid gap-5 sm:grid-cols-2">
               {CONVERSATIONS.map((c, i) => (
                 <ConversationCard key={c.name} item={c} colorIndex={i} />
               ))}
             </div>
           </Scene>
 
-          {/* ===== 3 · WHY CHOOSE — sphere left ===== */}
-          <Scene side="right" width="md:max-w-[48%]">
+          {/* ===== 4 · WHY CHOOSE — sphere left ===== */}
+          <Scene id="why-choose" side="right" width="md:max-w-[48%]">
             <h2 data-reveal className="text-display-sm font-semibold opacity-0">
               Why Choose{' '}
               <span
@@ -475,9 +416,7 @@ export default function VoiceAgentPage() {
             </div>
           </Scene>
 
-          <FaqSection title="AI Voice Agents FAQs" questions={VOICE_FAQS} className="md:!py-14" />
-
-          {/* ===== 4 · BOOK A DISCOVERY CALL — sphere into phone ===== */}
+          {/* ===== 5 · BOOK A DISCOVERY CALL — sphere into phone ===== */}
           <section id="book" ref={finale} data-va-panel className="relative min-h-[100svh]">
             {/* Mobile: natural scroll height; desktop: fixed viewport */}
             <div className="flex items-center md:h-[100svh]">
@@ -645,6 +584,7 @@ export default function VoiceAgentPage() {
           </section>
         </div>
       </section>
+      <FaqSection title="AI Voice Agents FAQs" questions={VOICE_FAQS} className="!pb-24 !pt-20 md:!pb-36 md:!pt-28" />
     </main>
   );
 }
@@ -662,7 +602,7 @@ function Scene({ id, side = 'left', width = 'md:max-w-[48%]', vAlign = 'center',
   const valign = vAlign === 'end' ? 'items-end md:items-center' : 'items-center';
   // End-aligned (hero) sits lower on mobile: trim the bottom padding so the
   // stacked copy drops beneath the sphere instead of riding into it.
-  const pad = vAlign === 'end' ? 'pt-32 pb-0 md:pt-36 md:pb-20' : 'py-20 md:py-24';
+  const pad = vAlign === 'end' ? 'pt-32 pb-0 md:pt-36 md:pb-20' : 'pb-20 pt-[min(30svh,13rem)] md:py-24';
   return (
     <section
       id={id}

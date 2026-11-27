@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { AUTOMATION_REFERENCES } from '../../data/automationArtwork';
-import { CARD_SHELL } from './cardStyles';
+import { CARD_MEDIA, CARD_SHELL } from './cardStyles';
 
 export default function ServiceCardAutomation() {
   return (
@@ -10,33 +9,34 @@ export default function ServiceCardAutomation() {
         to="/ai-automation"
         aria-label="Explore AI Automation"
         data-button-motion=""
-        className="reveal grid gap-4 rounded-[22px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:grid-cols-[0.8fr_1.2fr] md:items-stretch md:gap-6"
+        className="reveal grid gap-4 rounded-[22px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transform-none md:grid-cols-[0.95fr_1.05fr] md:items-center md:gap-6"
       >
-        <div className="flex flex-col items-start justify-center px-3 pb-3 pt-1 sm:px-5 md:py-7 lg:px-10">
-          <h3 className="text-2xl font-semibold leading-tight md:text-3xl lg:text-4xl">AI <span className="text-accent">Automation</span></h3>
-          <p className="mt-3 max-w-[29ch] text-base leading-relaxed text-muted sm:text-lg">
+        <div className="flex flex-col items-start justify-center px-3 pb-3 pt-1 sm:px-5 md:px-3 md:py-7 lg:px-10">
+          <p className="eyebrow mb-3">04 — AI Automation</p>
+          <h3 className="text-[clamp(1.5rem,7.4vw,1.875rem)] font-semibold leading-[1.12] lg:text-[2.375rem] xl:text-[2.5rem]">
+            We automate your{' '}
+            <span className="block bg-[linear-gradient(135deg,#2563eb_0%,#8b5cf6_100%)] bg-clip-text text-transparent forced-colors:bg-none forced-colors:text-[CanvasText]">
+              repetitive tasks.
+            </span>
+          </h3>
+          <p className="mt-3 max-w-[29ch] text-[1.0625rem] leading-relaxed text-muted sm:text-xl">
             Capture enquiries and send the right details to the right person.
           </p>
-          <span className="mt-5 inline-flex items-center gap-2 text-base font-semibold text-accent">
+          <span className="mt-5 inline-flex items-center gap-2 text-[1.0625rem] font-semibold text-accent sm:text-lg">
             Explore AI Automation <ArrowRight aria-hidden="true" size={17} />
           </span>
         </div>
 
-        <div className="order-first grid aspect-[1.48] grid-cols-[1.72fr_1fr] gap-1.5 overflow-hidden rounded-[24px] bg-[#111217] p-1.5 md:order-last md:aspect-[1.9] md:gap-2 md:p-2">
-          {AUTOMATION_REFERENCES.map(({ src, width, height }, index) => (
-            <div key={src} className="relative min-h-0 min-w-0 overflow-hidden rounded-xl border border-white/10">
-              <img
-                src={src}
-                alt=""
-                width={width}
-                height={height}
-                loading="lazy"
-                decoding="async"
-                className={'absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none ' +
-                  (index === 0 ? 'object-contain' : 'object-cover object-center')}
-              />
-            </div>
-          ))}
+        <div className={CARD_MEDIA + ' order-first aspect-[1.48] w-[94%] justify-self-center bg-[#1a1a1a] md:order-last md:aspect-[1.9] md:w-full'}>
+          <img
+            src="/media/automation/ai-workflow.png"
+            alt="Example AI automation workflow with a trigger, an AI agent and branching actions."
+            width={1200}
+            height={1200}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 mx-auto h-full w-full object-cover md:w-4/5"
+          />
         </div>
       </Link>
     </article>

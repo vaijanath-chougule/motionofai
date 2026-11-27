@@ -1,135 +1,118 @@
 import MagneticButton from '../components/common/MagneticButton';
 import BrandWordmark from '../components/brand/BrandWordmark';
-import AutomationFlow from '../components/automation/AutomationFlow';
-import AutomationUseCases from '../components/automation/AutomationUseCases';
+import AutomationExplainer, { showAutomationExplainer } from '../components/automation/AutomationExplainer';
 import ServiceOverview from '../components/automation/ServiceOverview';
 import FaqSection from '../components/automation/FaqSection';
 import { FAQS } from '../data/automation';
 import { CTA, CALENDLY_URL, AUTOMATION_WHATSAPP_URL } from '../utils/constants';
 
 const title = 'AI Automation — wenilo';
-const description = 'Reply to enquiries sooner, keep the details in one place, and make sure the right person follows up. Explore how a request becomes a lead or a staff follow-up.';
+const description = 'Wenilo sets up repeat tasks like answering routine questions, saving enquiry details and sending reminders. See an example of the time and staff cost those tasks represent.';
 
 export default function AIAutomationPage() {
   return (
-    <main className="relative">
-      <title>{title}</title>
-      <meta name="description" content={description} />
-      <link rel="canonical" href="https://wenilo.com/ai-automation" />
-      <meta property="og:url" content="https://wenilo.com/ai-automation" />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
-      <meta name="twitter:title" content={title} />
-      <meta name="twitter:description" content={description} />
+    <>
+      <main className="relative [&_h2]:text-[clamp(2rem,4.1vw,3.75rem)] [&_h2]:leading-[1.06] [&_h2]:tracking-[-0.035em]">
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <link rel="canonical" href="https://wenilo.com/ai-automation" />
+        <meta property="og:url" content="https://wenilo.com/ai-automation" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
 
-      <section className="relative isolate overflow-hidden bg-canvas pb-8 pt-28 sm:pt-32 md:pb-10">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[32rem]"
-          style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(37,99,235,0.08), transparent 72%)' }}
-        />
-        <div className="shell">
-          <header className="mx-auto max-w-4xl text-center">
-            <h1 className="text-[clamp(2.35rem,6.6vw,4.8rem)] font-bold leading-[1.04] tracking-[-0.04em]">
-              <span className="block text-accent">
-                AI Automation{' '}
-              </span>
-              for the work you <em className="text-accent">repeat</em>
-            </h1>
-            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              Reply to enquiries sooner, keep the details in one place, and make sure the right person follows up.
+        <section className="relative isolate overflow-hidden bg-canvas pb-14 pt-32 sm:pb-16 md:pt-40 lg:pb-24">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[32rem]"
+            style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(37,99,235,0.08), transparent 72%)' }}
+          />
+          <div className="shell">
+            <header className="mx-auto max-w-5xl text-center">
+              <h1 className="text-[clamp(2.55rem,6.6vw,5.4rem)] font-bold leading-[1.04] tracking-[-0.04em]">
+                <span className="mx-auto block w-fit max-w-full bg-[linear-gradient(135deg,#2563eb_0%,#8b5cf6_55%,#22d3ee_100%)] bg-clip-text text-[clamp(1em,13vw,1.28em)] text-transparent forced-colors:bg-none forced-colors:text-[CanvasText]">
+                  AI Automation{' '}
+                </span>
+                for the work you <em className="text-accent">repeat</em>
+              </h1>
+              <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg md:mt-8">
+                We set up the tasks your team does over and over, so you have more time for customers and growing your business.
+              </p>
+            </header>
+          </div>
+        </section>
+
+        {showAutomationExplainer && <AutomationExplainer />}
+
+        <section aria-labelledby="automation-explanation-title" className="shell">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 id="automation-explanation-title" className="text-display-sm font-bold">
+              Take repeat work off <em className="text-accent">your team’s list</em>
+            </h2>
+            <p className="mt-6 text-base leading-relaxed text-muted sm:text-lg md:mt-8">
+              Every week, your team answers the same questions, copies details between tools and sends the same reminders.
             </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <MagneticButton href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" variant="accent" size="compact">
+            <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
+              AI automation lets your software handle those steps as work comes in. Wenilo connects
+              the tools you use, so your team can spend more time helping customers and following up
+              on good leads.
+            </p>
+          </div>
+        </section>
+
+        <section aria-labelledby="automation-impact-title" className="shell py-16 md:py-24 lg:py-28">
+          <div className="mx-auto max-w-[54rem] rounded-[24px] bg-heading px-5 py-9 text-center text-white sm:rounded-[32px] sm:px-10 md:py-14">
+            <h2 id="automation-impact-title" className="text-display-sm font-bold text-white">How much could you save?</h2>
+            <p className="mt-2 text-sm font-medium text-blue-100 sm:text-base">Example over four weeks</p>
+            <div className="mx-auto mt-7 grid max-w-2xl divide-y divide-white/20 min-[360px]:grid-cols-2 min-[360px]:divide-x min-[360px]:divide-y-0 md:mt-9">
+              <div className="px-1 pb-4 min-[360px]:pb-0 sm:px-3">
+                <p className="whitespace-nowrap font-display text-display-md font-semibold tabular-nums">
+                  80 <span className="text-lg sm:text-2xl">hours</span>
+                </p>
+                <p className="mt-2 text-sm leading-snug text-blue-100 sm:text-base">Work your team gets back</p>
+              </div>
+              <div className="px-1 pt-4 min-[360px]:pt-0 sm:px-3">
+                <p className="whitespace-nowrap font-display text-display-md font-semibold tabular-nums">$2,000</p>
+                <p className="mt-2 text-sm leading-snug text-blue-100 sm:text-base">Value of that time at $25 an hour</p>
+              </div>
+            </div>
+            <p className="mx-auto mt-7 max-w-lg text-sm leading-relaxed text-blue-100 sm:text-base md:mt-9">
+              If automation takes 20 hours of repeat work off your team’s list each week, that adds up to 80 hours over four weeks.
+            </p>
+            <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-blue-100">
+              Actual savings depend on your workload, staffing and setup costs.
+            </p>
+          </div>
+        </section>
+
+        <ServiceOverview />
+
+        <section id="automation-cta" aria-labelledby="automation-cta-title" className="scroll-mt-24 bg-canvas pb-8 pt-16 md:pt-24 lg:pt-28">
+          <div className="shell mx-auto flex max-w-3xl flex-col items-center text-center">
+            <h2 id="automation-cta-title" className="text-display-sm font-bold">
+              Show us what you want to <em className="text-accent">automate</em>
+            </h2>
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg md:mt-8">
+              Bring one task your team keeps doing by hand. We’ll talk through the steps and check what your tools can support.
+            </p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <MagneticButton href={CALENDLY_URL} target="_blank" rel="noopener noreferrer">
                 {CTA.primary}
               </MagneticButton>
-              <MagneticButton href="#workflow" variant="secondary" size="compact">
-                See it in action
+              <MagneticButton href={AUTOMATION_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" variant="secondary">
+                Message on WhatsApp
               </MagneticButton>
             </div>
-          </header>
-        </div>
-      </section>
-
-      <div className="shell max-w-5xl pb-10 md:pb-14">
-        <section aria-labelledby="automation-problem-title" className="rounded-[24px] border border-surface-border bg-surface px-5 py-6 sm:px-8 sm:py-8">
-          <p className="text-center text-sm font-medium text-muted">The problem</p>
-          <h2 id="automation-problem-title" className="mt-2 text-center text-display-sm font-bold">
-            One enquiry becomes three manual jobs.
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            Someone has to reply, copy the details into another tool, and remember to follow up.
-          </p>
+          </div>
         </section>
 
-        <section aria-labelledby="automation-solution-title" className="mt-3 rounded-[24px] border border-blue-100 bg-blue-50 px-5 py-6 sm:mt-4 sm:px-8 sm:py-8">
-          <p className="text-center text-sm font-medium text-muted">The solution</p>
-          <h2 id="automation-solution-title" className="mt-2 text-center text-display-sm font-bold">
-            Connect the form, the reply, and the handoff.
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            Wenilo sets up a workflow to acknowledge the enquiry, save the details, and assign the next step. Your team handles decisions that need a person.
-          </p>
-        </section>
-      </div>
+        <FaqSection title="AI Automation FAQs" questions={FAQS} className="!pb-0 !pt-8 md:!pt-16 lg:!pt-20 [&_summary]:text-heading" />
+      </main>
 
-      <section id="workflow" aria-labelledby="workflow-title" className="shell max-w-5xl scroll-mt-28 md:scroll-mt-32">
-        <h2 id="workflow-title" className="text-center text-display-sm font-bold">
-          How we handle <em className="text-accent">one enquiry</em>
-        </h2>
-        <AutomationFlow />
-      </section>
-
-      <section aria-labelledby="automation-impact-title" className="shell max-w-5xl pb-9 pt-8 md:pb-12 md:pt-10">
-        <div className="rounded-[24px] bg-heading px-5 py-7 text-center text-white sm:rounded-[32px] sm:px-8 sm:py-9">
-          <h2 id="automation-impact-title" className="text-display-sm font-bold text-white">What your team gets back</h2>
-          <p className="mt-2 text-sm font-medium text-blue-100 sm:text-base">Illustrative monthly impact</p>
-          <div className="mx-auto mt-5 grid max-w-2xl divide-y divide-white/20 min-[360px]:grid-cols-2 min-[360px]:divide-x min-[360px]:divide-y-0">
-            <div className="px-1 pb-4 min-[360px]:pb-0 sm:px-3">
-              <p className="whitespace-nowrap font-display text-display-md font-semibold tabular-nums">
-                80 <span className="text-lg sm:text-2xl">hours</span>
-              </p>
-              <p className="mt-2 text-sm leading-snug text-blue-100 sm:text-base">Freed up for your team</p>
-            </div>
-            <div className="px-1 pt-4 min-[360px]:pt-0 sm:px-3">
-              <p className="whitespace-nowrap font-display text-display-md font-semibold tabular-nums">$2,000</p>
-              <p className="mt-2 text-sm leading-snug text-blue-100 sm:text-base">Value of that staff time</p>
-            </div>
-          </div>
-          <p className="mx-auto mt-5 max-w-lg text-sm leading-relaxed text-blue-100">
-            Example estimate before automation costs. Actual results depend on your workload.
-          </p>
-        </div>
-      </section>
-
-      <AutomationUseCases />
-      <ServiceOverview />
-
-      <FaqSection title="AI Automation FAQs" questions={FAQS} className="!py-9 md:!py-12 [&_summary]:text-heading" />
-
-      <section id="automation-cta" aria-labelledby="automation-cta-title" className="relative isolate flex flex-col overflow-hidden bg-canvas pt-10 md:pt-14">
-        <div className="shell mx-auto flex max-w-3xl flex-col items-center text-center">
-          <h2 id="automation-cta-title" className="text-display-sm font-bold">
-            Show us what you want to <em className="text-accent">automate</em>
-          </h2>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            Bring one task your team keeps doing by hand. We’ll talk through the steps and check what your tools can support.
-          </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <MagneticButton href={CALENDLY_URL} target="_blank" rel="noopener noreferrer">
-              {CTA.primary}
-            </MagneticButton>
-            <MagneticButton href={AUTOMATION_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" variant="secondary">
-              Message on WhatsApp
-            </MagneticButton>
-          </div>
-        </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[50vh] bg-gradient-to-t from-accent/15 to-transparent"
-        />
-        <BrandWordmark className="mt-6 md:mt-10" />
-      </section>
-    </main>
+      <footer aria-label="Wenilo" className="overflow-hidden bg-gradient-to-t from-accent/15 to-canvas">
+        <BrandWordmark className="mt-10 md:mt-3 lg:mt-0 xl:-mt-5" />
+      </footer>
+    </>
   );
 }

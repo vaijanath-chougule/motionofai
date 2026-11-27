@@ -161,8 +161,8 @@ console.log('\n[4] prerendered body content (local dist)');
 const PRERENDER_EXPECTATIONS = {
   '/':                        ['Get More Customers', 'Premium 3D Websites', 'AI Voice Agents', 'AI Video Production', 'Book a Call', 'What We Build'],
   '/3d-websites':             ['Websites that feel', 'Alta Yacht', 'Book a Call'],
-  '/voice-agents':            ['AI Voice Agents', 'Follow an inbound call', 'View Transcript', 'Audio unavailable', 'AI Voice Agents FAQs', 'Book a Call'],
-  '/ai-automation':           ['AI Automation', 'for the work you repeat', 'How we handle one enquiry', 'Enquiry arrives', 'Team notified', 'Illustrative monthly impact', 'AI Automation FAQs', 'Book a Call'],
+  '/voice-agents':            ['AI Voice Agents', 'Keep customer calls covered.', 'A first response, 24/7', 'Example conversation transcripts', 'View Transcript', 'Audio unavailable', 'AI Voice Agents FAQs', 'Book a Call'],
+  '/ai-automation':           ['AI Automation', 'for the work you repeat', 'Take repeat work off your team’s list', 'How much could you save?', 'Example over four weeks', 'Value of that time at $25 an hour', 'AI Automation FAQs', 'Book a Call'],
   '/ai-video-production':     ['AI Video Production', '100% AI generated', 'Book a Call', 'Visual Content'],
   '/contact':                 ['admin@wenilo.com', 'Book a Call', '+91 8600186550', 'Talk'],
 };
