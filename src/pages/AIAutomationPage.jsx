@@ -1,6 +1,6 @@
 import MagneticButton from '../components/common/MagneticButton';
 import BrandWordmark from '../components/brand/BrandWordmark';
-import AutomationExplainer, { showAutomationExplainer } from '../components/automation/AutomationExplainer';
+import AutomationExplainer from '../components/automation/AutomationExplainer';
 import ServiceOverview from '../components/automation/ServiceOverview';
 import FaqSection from '../components/automation/FaqSection';
 import { FAQS } from '../data/automation';
@@ -8,6 +8,12 @@ import { CTA, CALENDLY_URL, AUTOMATION_WHATSAPP_URL } from '../utils/constants';
 
 const title = 'AI Automation — wenilo';
 const description = 'Wenilo sets up repeat tasks like answering routine questions, saving enquiry details and sending reminders. See an example of the time and staff cost those tasks represent.';
+
+const exampleWeeks = 4;
+const exampleWeeklyHours = 20;
+const exampleHourlyRate = 50;
+const exampleTotalHours = exampleWeeks * exampleWeeklyHours;
+const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
 export default function AIAutomationPage() {
   return (
@@ -43,7 +49,7 @@ export default function AIAutomationPage() {
           </div>
         </section>
 
-        {showAutomationExplainer && <AutomationExplainer />}
+        <AutomationExplainer />
 
         <section aria-labelledby="automation-explanation-title" className="shell">
           <div className="mx-auto max-w-2xl text-center">
@@ -68,17 +74,17 @@ export default function AIAutomationPage() {
             <div className="mx-auto mt-7 grid max-w-2xl divide-y divide-white/20 min-[360px]:grid-cols-2 min-[360px]:divide-x min-[360px]:divide-y-0 md:mt-9">
               <div className="px-1 pb-4 min-[360px]:pb-0 sm:px-3">
                 <p className="whitespace-nowrap font-display text-display-md font-semibold tabular-nums">
-                  80 <span className="text-lg sm:text-2xl">hours</span>
+                  {exampleTotalHours} <span className="text-lg sm:text-2xl">hours</span>
                 </p>
                 <p className="mt-2 text-sm leading-snug text-blue-100 sm:text-base">Work your team gets back</p>
               </div>
               <div className="px-1 pt-4 min-[360px]:pt-0 sm:px-3">
-                <p className="whitespace-nowrap font-display text-display-md font-semibold tabular-nums">$2,000</p>
-                <p className="mt-2 text-sm leading-snug text-blue-100 sm:text-base">Value of that time at $25 an hour</p>
+                <p className="whitespace-nowrap font-display text-display-md font-semibold tabular-nums">{dollars.format(exampleTotalHours * exampleHourlyRate)}</p>
+                <p className="mt-2 text-sm leading-snug text-blue-100 sm:text-base">Value of that time at {dollars.format(exampleHourlyRate)} an hour</p>
               </div>
             </div>
             <p className="mx-auto mt-7 max-w-lg text-sm leading-relaxed text-blue-100 sm:text-base md:mt-9">
-              If automation takes 20 hours of repeat work off your team’s list each week, that adds up to 80 hours over four weeks.
+              If automation takes {exampleWeeklyHours} hours of repeat work off your team’s list each week, that adds up to {exampleTotalHours} hours over four weeks.
             </p>
             <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-blue-100">
               Actual savings depend on your workload, staffing and setup costs.

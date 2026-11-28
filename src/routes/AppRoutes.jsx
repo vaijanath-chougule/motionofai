@@ -9,6 +9,7 @@ const WebsitesPage = lazy(() => import('../pages/WebsitesPage'));
 const VoiceAgentPage = lazy(() => import('../pages/VoiceAgentPage'));
 const AIAutomationPage = lazy(() => import('../pages/AIAutomationPage'));
 const AIVideoProductionPage = lazy(() => import('../pages/AIVideoProductionPage'));
+const ColdEmailPage = lazy(() => import('../pages/ColdEmailPage'));
 const ContactPage = lazy(() => import('../pages/ContactPage'));
 const NotFound = lazy(() => import('../pages/NotFound'));
 
@@ -21,6 +22,7 @@ export default function AppRoutes() {
         <Route path="/voice-agents" element={<VoiceAgentPage />} />
         <Route path="/ai-automation" element={<AIAutomationPage />} />
         <Route path="/ai-video-production" element={<AIVideoProductionPage />} />
+        <Route path="/cold-email" element={<ColdEmailPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

@@ -18,6 +18,7 @@ export const BRAND = {
 
 export const NAV_LINKS = [
   { label: 'AI Automation', to: '/ai-automation', section: 'ai-automation' },
+  { label: 'Cold Email', to: '/cold-email', section: 'cold-email' },
   { label: '3D Websites', to: '/3d-websites', section: '3d-websites' },
   { label: 'AI Voice Agents', to: '/voice-agents', section: 'voice-agents' },
   { label: 'AI Video Production', to: '/ai-video-production', section: 'ai-video' },

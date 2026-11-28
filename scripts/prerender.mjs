@@ -14,6 +14,7 @@
  *   dist/voice-agents/index.html
  *   dist/ai-automation/index.html
  *   dist/ai-video-production/index.html
+ *   dist/cold-email/index.html
  *   dist/contact/index.html
  *   dist/404.html                    (copy of / so unknown paths still
  *                                      carry brand and nav)
@@ -40,6 +41,7 @@ const ROUTES = [
   '/voice-agents',
   '/ai-automation',
   '/ai-video-production',
+  '/cold-email',
   '/contact',
 ];
 

@@ -21,6 +21,7 @@
 /3d-websites /3d-websites/index.html 200
 /voice-agents /voice-agents/index.html 200
 /ai-video-production /ai-video-production/index.html 200
+/cold-email /cold-email/index.html 200
 /contact /contact/index.html 200
 
 # SPA fallback — any other path returns the shell and the client router

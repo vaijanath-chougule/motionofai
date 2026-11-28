@@ -25,12 +25,8 @@ export default function Navbar() {
   const navigate = useNavigate();
 
   // Route-based section: dedicated pages are always active regardless of scroll.
-  const routeSection =
-    location.pathname === '/3d-websites' ? '3d-websites' :
-    location.pathname === '/voice-agents' ? 'voice-agents' :
-    location.pathname === '/ai-automation' ? 'ai-automation' :
-    location.pathname === '/ai-video-production' ? 'ai-video' :
-    null;
+  const pathname = location.pathname.replace(/\/+$/, '') || '/';
+  const routeSection = NAV_LINKS.find((link) => link.to === pathname)?.section;
 
   // The single active section: route wins; otherwise scroll-detected in-page section.
   const activeSection = routeSection ?? inPageSection;
@@ -131,7 +127,7 @@ export default function Navbar() {
           className={`glass pointer-events-auto mt-4 flex items-center gap-3 rounded-full transition-all duration-500 ease-premium xl:gap-6 ${
             scrolled ? 'scale-[0.97] px-4 py-2' : 'px-4 py-2.5 xl:px-5'
           }`}
-          style={{ width: 'min(1180px, calc(100vw - 2rem))' }}
+          style={{ width: 'min(1240px, calc(100vw - 2rem))' }}
         >
           <Link
             to="/"

@@ -37,6 +37,7 @@ import WebsitesPage from './pages/WebsitesPage';
 import VoiceAgentPage from './pages/VoiceAgentPage';
 import AIAutomationPage from './pages/AIAutomationPage';
 import AIVideoProductionPage from './pages/AIVideoProductionPage';
+import ColdEmailPage from './pages/ColdEmailPage';
 import ContactPage from './pages/ContactPage';
 import NotFound from './pages/NotFound';
 
@@ -59,6 +60,7 @@ const ROUTES = [
       { path: '/voice-agents', element: <VoiceAgentPage /> },
       { path: '/ai-automation', element: <AIAutomationPage /> },
       { path: '/ai-video-production', element: <AIVideoProductionPage /> },
+      { path: '/cold-email', element: <ColdEmailPage /> },
       { path: '/contact', element: <ContactPage /> },
       { path: '*', element: <NotFound /> },
     ],

@@ -39,13 +39,15 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const DIST = join(ROOT, 'dist');
 
-const BASE = process.env.BASE || 'https://wenilo.com';
+const SITE_ORIGIN = 'https://wenilo.com';
+const BASE = process.env.BASE || SITE_ORIGIN;
 const ROUTES = [
   '/',
   '/3d-websites',
   '/voice-agents',
   '/ai-automation',
   '/ai-video-production',
+  '/cold-email',
   '/contact',
 ];
 
@@ -90,7 +92,7 @@ if (!sitemapLocal) {
   else pass(`sitemap.xml lists ${locs.length} URL(s)`);
 
   for (const route of ROUTES) {
-    const expect = `${BASE}${route === '/' ? '/' : route}`;
+    const expect = SITE_ORIGIN + route;
     const ok = locs.some((l) => l === expect);
     if (ok) pass(`sitemap includes ${expect}`);
     else fail(`sitemap missing ${expect}`);
@@ -162,8 +164,9 @@ const PRERENDER_EXPECTATIONS = {
   '/':                        ['Get More Customers', 'Premium 3D Websites', 'AI Voice Agents', 'AI Video Production', 'Book a Call', 'What We Build'],
   '/3d-websites':             ['Websites that feel', 'Alta Yacht', 'Book a Call'],
   '/voice-agents':            ['AI Voice Agents', 'Keep customer calls covered.', 'A first response, 24/7', 'Example conversation transcripts', 'View Transcript', 'Audio unavailable', 'AI Voice Agents FAQs', 'Book a Call'],
-  '/ai-automation':           ['AI Automation', 'for the work you repeat', 'Take repeat work off your team’s list', 'How much could you save?', 'Example over four weeks', 'Value of that time at $25 an hour', 'AI Automation FAQs', 'Book a Call'],
+  '/ai-automation':           ['AI Automation', 'for the work you repeat', 'Take repeat work off your team’s list', 'How much could you save?', 'Example over four weeks', '$4,000', 'Value of that time at $50 an hour', 'AI Automation FAQs', 'Book a Call'],
   '/ai-video-production':     ['AI Video Production', '100% AI generated', 'Book a Call', 'Visual Content'],
+  '/cold-email':              ['Cold email', 'that starts sales', 'Juniper Dental', 'Illustrative campaign', 'One $4,000 deal', 'Cold Email FAQs', 'Book a Call'],
   '/contact':                 ['admin@wenilo.com', 'Book a Call', '+91 8600186550', 'Talk'],
 };
 for (const route of ROUTES) {
