@@ -161,7 +161,7 @@ console.log('\n[4] prerendered body content (local dist)');
 // text-based extractor (and AI knowledge base importer) sees. This
 // check is the canonical confirmation that prerender actually fired.
 const PRERENDER_EXPECTATIONS = {
-  '/':                        ['Get More Customers', 'Premium 3D Websites', 'AI Voice Agents', 'AI Video Production', 'Book a Call', 'What We Build'],
+  '/':                        ['Get More Customers', 'Premium 3D Websites', 'AI Voice Agents', 'AI Video Production', 'Book a Call', 'What We Build', 'Explore Cold Email', 'Ask about AEO'],
   '/3d-websites':             ['Websites that feel', 'Alta Yacht', 'Book a Call'],
   '/voice-agents':            ['AI Voice Agents', 'Keep customer calls covered.', 'A first response, 24/7', 'Example conversation transcripts', 'View Transcript', 'Audio unavailable', 'AI Voice Agents FAQs', 'Book a Call'],
   '/ai-automation':           ['AI Automation', 'for the work you repeat', 'Take repeat work off your team’s list', 'How much could you save?', 'Example over four weeks', '$4,000', 'Value of that time at $50 an hour', 'AI Automation FAQs', 'Book a Call'],

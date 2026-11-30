@@ -33,7 +33,7 @@ export default function AutomationExplainer() {
           How AI Automation <em className="text-accent">works</em>
         </h2>
         <div className="mt-6 sm:mt-8">
-          <YouTubeExplainer title="How AI Automation works at Wenilo" videoId={videoId} thumbnail={thumbnail} />
+          <YouTubeExplainer title="How AI Automation works at Wenilo" videoId={videoId} thumbnail={thumbnail} sizes="(min-width: 944px) 864px, (min-width: 768px) calc(100vw - 80px), calc(100vw - 48px)" />
         </div>
       </div>
     </section>

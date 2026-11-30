@@ -4,7 +4,7 @@ import { CARD_MEDIA, CARD_SHELL } from './cardStyles';
 
 export default function ServiceCardAutomation() {
   return (
-    <article className={CARD_SHELL + ' !bg-surface border-surface-border md:col-span-2 lg:col-span-3'}>
+    <article className={CARD_SHELL + ' !bg-surface border-surface-border md:col-span-full'}>
       <Link
         to="/ai-automation"
         aria-label="Explore AI Automation"

@@ -3,6 +3,7 @@ import ServiceCard3D from './ServiceCard3D';
 import ServiceCardVoice from './ServiceCardVoice';
 import ServiceCardVideo from './ServiceCardVideo';
 import ServiceCardAutomation from './ServiceCardAutomation';
+import ServiceDiscoveryCards from './ServiceDiscoveryCards';
 
 /**
  * ServiceShowcase — replaces the three stacked service sections with one
@@ -14,7 +15,7 @@ import ServiceCardAutomation from './ServiceCardAutomation';
  * the same visual weight / attention), tablet 2-up, mobile single column.
  * Equal heights via `items-stretch`. 32px gutters, capped at 1500px.
  * Card 04 (AI Automation) spans the full row so its flow visual has room
- * to read — the three cards above it are unchanged. Section ids for 3D /
+ * to read. Cards 05 and 06 share its row height on desktop. Section ids for 3D /
  * Voice / Video live on the cards so the existing nav anchors keep working.
  */
 export default function ServiceShowcase() {
@@ -66,9 +67,8 @@ export default function ServiceShowcase() {
             </span>
           </div>
 
-          {/* Heading — "Four ways to" dark; "get" blue→violet; "more customers." full gradient */}
           <h2 className="reveal text-display-md font-bold leading-[1.05]">
-            Four ways to{' '}
+            Ways to{' '}
             <span
               style={{
                 backgroundImage: 'linear-gradient(135deg, #2563eb 0%, #7c3aed 100%)',
@@ -97,7 +97,10 @@ export default function ServiceShowcase() {
           <ServiceCard3D />
           <ServiceCardVoice />
           <ServiceCardVideo />
-          <ServiceCardAutomation />
+          <div className="grid gap-6 md:col-span-2 md:auto-rows-fr md:grid-cols-2 md:gap-7 lg:col-span-3 lg:gap-8">
+            <ServiceCardAutomation />
+            <ServiceDiscoveryCards />
+          </div>
         </div>
       </div>
     </section>

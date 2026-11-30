@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ChevronDown, CircleCheck } from 'lucide-react';
+import { ArrowDown, ArrowRight, ChevronDown, CircleCheck, Mail } from 'lucide-react';
 import FaqSection from '../components/automation/FaqSection';
 import ColdEmailScene from '../components/cold-email/ColdEmailScene';
 import MagneticButton from '../components/common/MagneticButton';
@@ -10,6 +10,12 @@ import { CTA } from '../utils/constants';
 const title = 'Managed Cold Email — wenilo';
 const description = 'Wenilo researches B2B prospects, writes and runs approved cold email campaigns, and follows up with interested replies so your team can take the sales calls.';
 const canonical = 'https://wenilo.com/cold-email';
+
+const campaignSteps = [
+  { title: 'Find a reason to reach out.', summary: 'We research prospects and write a short introduction tailored to their business.' },
+  { title: 'Approve the campaign.', summary: 'Wenilo handles sending and follow-ups once you approve the outreach.' },
+  { title: 'Follow up on interest.', summary: 'A positive reply can lead to a free demo and a call with your team.' },
+];
 
 const campaignResults = [
   ['1,000', 'People reached'],
@@ -54,7 +60,7 @@ export default function ColdEmailPage() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[32rem] bg-[radial-gradient(ellipse_at_50%_0%,rgba(124,58,237,0.11),transparent_66%)]" />
           <header className="shell max-w-5xl pb-12 pt-32 text-center sm:pb-16 sm:pt-36 lg:pt-40">
             <h1 className="text-[clamp(2.25rem,6.25vw,5rem)] font-bold leading-[1.04] tracking-[-0.04em]">
-              <span className={'block font-sans text-[1.08em] font-extrabold ' + gradient}>Cold email{' '}</span>
+              <span className={'block font-sans text-[clamp(2.55rem,min(13vw,max(3.264rem,8.448vw)),6.912rem)] font-extrabold ' + gradient}>Cold email{' '}</span>
               <span className="block">that starts sales{' '}</span>
               <em className={'block ' + accent}>conversations.</em>
             </h1>
@@ -71,28 +77,43 @@ export default function ColdEmailPage() {
             </div>
           </header>
 
-          <section aria-labelledby="cold-email-explainer" className="shell max-w-4xl">
-            <div className="overflow-hidden rounded-[24px] border border-indigo-100 bg-gradient-to-br from-indigo-100 via-blue-50 to-indigo-50 shadow-[0_18px_55px_-40px_rgba(37,99,235,0.4)] sm:rounded-[28px]">
-              <div className="grid items-center gap-7 px-6 pb-7 pt-8 sm:grid-cols-2 sm:gap-10 sm:p-10 lg:px-12">
-                <div>
-                  <h2 id="cold-email-explainer" className={heading + ' max-w-[12ch]'}>What is cold email?</h2>
-                  <p className="mt-4 max-w-[34ch] text-base leading-relaxed text-slate-700">
+          <section id="explainer" aria-labelledby="cold-email-explainer" className="shell scroll-mt-28">
+            <div className="mx-auto max-w-[54rem]">
+              <h2 id="cold-email-explainer" className={heading + ' text-center'}>
+                How Cold Email <em className={accent}>works</em>
+              </h2>
+              <div className="mt-6 sm:mt-8">
+                <YouTubeExplainer
+                  title="How Wenilo got a 6% reply rate with cold email"
+                  sizes="(min-width: 944px) 864px, (min-width: 768px) calc(100vw - 80px), calc(100vw - 48px)"
+                />
+              </div>
+
+              <article aria-label="Cold email and the campaign process" className="mt-5 grid overflow-hidden rounded-[24px] border border-indigo-100 bg-gradient-to-br from-indigo-100 via-blue-50 to-indigo-50 shadow-[0_18px_55px_-40px_rgba(37,99,235,0.4)] sm:mt-7 sm:rounded-[28px] md:grid-cols-[0.9fr_1.1fr]">
+                <div className="flex flex-col items-start justify-center p-5 sm:p-7 md:p-8">
+                  <span aria-hidden="true" className="mb-4 grid h-11 w-11 place-items-center rounded-2xl bg-white/80 text-blue-700 shadow-sm">
+                    <Mail size={21} />
+                  </span>
+                  <h3 className="text-2xl font-bold leading-tight tracking-tight lg:text-3xl">What is cold email?</h3>
+                  <p className="mt-3 max-w-[33ch] text-sm leading-relaxed text-slate-700 sm:text-base">
                     It’s a short introduction to a business you haven’t spoken with yet, with a clear reason your offer might help.
                   </p>
                 </div>
-                <YouTubeExplainer title="How Wenilo got a 6% reply rate with cold email" />
-              </div>
-              <details className="faq-disclosure group border-t border-indigo-100 bg-white/80">
-                <summary className={disclosure + ' justify-between px-5 text-sm sm:px-9 lg:px-12'}>
-                  How the campaign works
-                  <ChevronDown aria-hidden="true" size={17} className="shrink-0 text-accent transition-transform group-open:rotate-180" />
-                </summary>
-                <ol className="list-decimal space-y-2 pb-4 pl-10 pr-5 text-sm leading-relaxed text-slate-700 sm:pl-14 sm:pr-9">
-                  <li>Start with a short, relevant introduction to a business you haven’t spoken with.</li>
-                  <li>Wenilo researches prospects, writes the emails, and runs the campaign you approve.</li>
-                  <li>An interested reply can lead to a free demo and a call with your team.</li>
-                </ol>
-              </details>
+
+                <div className="border-t border-indigo-200/70 bg-white/45 p-5 sm:p-7 md:border-l md:border-t-0 md:p-8">
+                  <h3 className="text-2xl font-bold leading-tight tracking-tight">How the campaign works</h3>
+                  <ol className="mt-4 space-y-3.5 text-sm leading-relaxed text-slate-700" role="list">
+                    {campaignSteps.map((step, index) => (
+                      <li key={step.title} className="flex items-start gap-2.5">
+                        <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-blue-100 text-xs font-bold text-blue-800">
+                          {index + 1}
+                        </span>
+                        <p><strong className="font-semibold text-heading">{step.title}</strong>{' '}{step.summary}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </article>
             </div>
           </section>
         </div>
